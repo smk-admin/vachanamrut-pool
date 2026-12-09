@@ -9,7 +9,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export async function handleGetPool(request, env, slug) {
   const result = await withClient(env, async (client) => {
     const { rows } = await client.query(
-      `SELECT name, timezone, starts_at, ends_at, now() AS db_now
+      `SELECT name, timezone, starts_at, ends_at, ended_early, now() AS db_now
        FROM pools
        WHERE slug = $1`,
       [slug]
@@ -32,7 +32,7 @@ export async function handleGetPool(request, env, slug) {
 export async function handlePickNumber(request, env, slug) {
   const outcome = await withTransaction(env, async (client) => {
     const { rows } = await client.query(
-      `SELECT id, starts_at, ends_at, now() AS db_now
+      `SELECT id, starts_at, ends_at, ended_early, now() AS db_now
        FROM pools
        WHERE slug = $1`,
       [slug]

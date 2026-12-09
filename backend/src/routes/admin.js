@@ -31,7 +31,7 @@ export async function handleCreatePool(request, env) {
         const { rows } = await client.query(
           `INSERT INTO pools (name, slug, timezone, starts_at, ends_at)
            VALUES ($1, $2, $3, $4, $5)
-           RETURNING id, name, slug, timezone, starts_at, ends_at, created_at, updated_at, now() AS db_now`,
+           RETURNING id, name, slug, timezone, starts_at, ends_at, ended_early, created_at, updated_at, now() AS db_now`,
           [name, slug, timezone, startsAt, endsAt]
         );
         return rows[0];
@@ -77,6 +77,7 @@ export async function handleListPools(request, env) {
          p.timezone,
          p.starts_at,
          p.ends_at,
+         p.ended_early,
          p.created_at,
          p.updated_at,
          now() AS db_now,
@@ -152,9 +153,10 @@ export async function handleUpdatePool(request, env, poolId) {
            timezone = $3,
            starts_at = $4,
            ends_at = $5,
+           ended_early = false,
            updated_at = now()
        WHERE id = $1
-       RETURNING id, name, slug, timezone, starts_at, ends_at, created_at, updated_at, now() AS db_now`,
+       RETURNING id, name, slug, timezone, starts_at, ends_at, ended_early, created_at, updated_at, now() AS db_now`,
       [poolId, name, timezone, startsAt, endsAt]
     );
     return rows[0] ?? null;
@@ -181,7 +183,7 @@ export async function handleUpdatePool(request, env, poolId) {
 export async function handlePoolAnalytics(request, env, poolId) {
   const analytics = await withClient(env, async (client) => {
     const { rows: poolRows } = await client.query(
-      `SELECT id, name, slug, timezone, starts_at, ends_at, now() AS db_now
+      `SELECT id, name, slug, timezone, starts_at, ends_at, ended_early, now() AS db_now
        FROM pools
        WHERE id = $1`,
       [poolId]
@@ -286,7 +288,7 @@ export async function handlePoolAnalytics(request, env, poolId) {
 export async function handleArchivePool(request, env, poolId) {
   const outcome = await withTransaction(env, async (client) => {
     const { rows } = await client.query(
-      `SELECT id, starts_at, ends_at, archived_at, now() AS db_now
+      `SELECT id, starts_at, ends_at, ended_early, archived_at, now() AS db_now
        FROM pools
        WHERE id = $1`,
       [poolId]
@@ -322,4 +324,104 @@ export async function handleArchivePool(request, env, poolId) {
     });
   }
   return json({ id: outcome.id, archivedAt: outcome.archivedAt });
+}
+
+export async function handleTogglePoolStatus(request, env, poolId) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return badRequest('Invalid JSON body', 'INVALID_JSON');
+  }
+
+  const action = body?.action;
+  if (action !== 'end' && action !== 'activate') {
+    return badRequest('action must be "end" or "activate"', 'INVALID_ACTION');
+  }
+
+  const origin = new URL(request.url).origin;
+
+  const outcome = await withTransaction(env, async (client) => {
+    const { rows } = await client.query(
+      `SELECT id, name, slug, timezone, starts_at, ends_at, ended_early, now() AS db_now
+       FROM pools
+       WHERE id = $1`,
+      [poolId]
+    );
+    if (rows.length === 0) return { kind: 'not_found' };
+
+    const pool = rows[0];
+    let updatedRow;
+
+    if (action === 'end') {
+      const { rows: up } = await client.query(
+        `UPDATE pools
+         SET ended_early = true,
+             updated_at = now()
+         WHERE id = $1
+         RETURNING id, name, slug, timezone, starts_at, ends_at, ended_early, created_at, updated_at, now() AS db_now`,
+        [poolId]
+      );
+      updatedRow = up[0];
+    } else {
+      const nowMs = new Date(pool.db_now).getTime();
+      const startMs = new Date(pool.starts_at).getTime();
+      const endMs = new Date(pool.ends_at).getTime();
+
+      if (endMs <= nowMs) {
+        // End time has elapsed: set new window from now to now + 4 hours
+        const { rows: up } = await client.query(
+          `UPDATE pools
+           SET starts_at = now(),
+               ends_at = now() + interval '4 hours',
+               ended_early = false,
+               updated_at = now()
+           WHERE id = $1
+           RETURNING id, name, slug, timezone, starts_at, ends_at, ended_early, created_at, updated_at, now() AS db_now`,
+          [poolId]
+        );
+        updatedRow = up[0];
+      } else if (startMs > nowMs) {
+        // Upcoming pool activated early: start now, keep existing end time
+        const { rows: up } = await client.query(
+          `UPDATE pools
+           SET starts_at = now(),
+               ended_early = false,
+               updated_at = now()
+           WHERE id = $1
+           RETURNING id, name, slug, timezone, starts_at, ends_at, ended_early, created_at, updated_at, now() AS db_now`,
+          [poolId]
+        );
+        updatedRow = up[0];
+      } else {
+        // Ended early while original window is still active: keep existing start & end time
+        const { rows: up } = await client.query(
+          `UPDATE pools
+           SET ended_early = false,
+               updated_at = now()
+           WHERE id = $1
+           RETURNING id, name, slug, timezone, starts_at, ends_at, ended_early, created_at, updated_at, now() AS db_now`,
+          [poolId]
+        );
+        updatedRow = up[0];
+      }
+    }
+
+    return { kind: 'ok', row: updatedRow };
+  });
+
+  if (outcome.kind === 'not_found') return notFound();
+  const row = outcome.row;
+  return json({
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    timezone: row.timezone,
+    startsAt: new Date(row.starts_at).toISOString(),
+    endsAt: new Date(row.ends_at).toISOString(),
+    startLocal: utcToZonedLocal(row.starts_at, row.timezone),
+    endLocal: utcToZonedLocal(row.ends_at, row.timezone),
+    status: getPoolWindowStatus(row, row.db_now),
+    publicUrl: `${origin}/p/${row.slug}`,
+  });
 }

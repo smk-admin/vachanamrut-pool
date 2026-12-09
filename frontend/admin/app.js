@@ -47,6 +47,11 @@ export const api = {
     requestJson(`/pools/${encodeURIComponent(id)}/archive`, {
       method: 'POST',
     }),
+  togglePoolStatus: (id, action) =>
+    requestJson(`/pools/${encodeURIComponent(id)}/status`, {
+      method: 'POST',
+      body: JSON.stringify({ action }),
+    }),
   analytics: (id) => requestJson(`/pools/${encodeURIComponent(id)}/analytics`),
 };
 
@@ -430,6 +435,8 @@ function renderPools(pools) {
       p.status === 'ended'
         ? ''
         : ' disabled title="Only closed (ended) pools can be archived"';
+    const toggleAction = p.status === 'active' ? 'end-early' : 'make-active';
+    const toggleLabel = p.status === 'active' ? 'End early' : 'Make active';
 
     rowsHtml.push(`
       <tr>
@@ -443,6 +450,7 @@ function renderPools(pools) {
         <td class="cell-actions">
           <button type="button" class="btn-outline btn-xs" data-action="analytics" data-id="${idAttr}">View analytics</button>
           <button type="button" class="btn-outline btn-xs" data-action="edit" data-id="${idAttr}">Edit</button>
+          <button type="button" class="btn-outline btn-xs" data-action="${toggleAction}" data-id="${idAttr}">${toggleLabel}</button>
           <button type="button" class="btn-outline btn-xs" data-action="copy" data-id="${idAttr}">Copy link</button>
           <button type="button" class="btn-outline btn-xs" data-action="archive" data-id="${idAttr}"${archiveAttrs}>Archive</button>
         </td>
@@ -465,6 +473,7 @@ function renderPools(pools) {
         <div class="pool-mobile-actions">
           <button type="button" class="btn-saffron btn-sm" data-action="analytics" data-id="${idAttr}">View analytics</button>
           <button type="button" class="btn-outline" data-action="edit" data-id="${idAttr}">Edit</button>
+          <button type="button" class="btn-outline" data-action="${toggleAction}" data-id="${idAttr}">${toggleLabel}</button>
           <button type="button" class="btn-outline" data-action="copy" data-id="${idAttr}">Copy link</button>
           <button type="button" class="btn-outline" data-action="archive" data-id="${idAttr}"${archiveAttrs}>Archive</button>
         </div>
@@ -495,6 +504,20 @@ async function handlePoolActionClick(e) {
 
   if (action === 'edit') {
     enterEditMode(pool);
+  } else if (action === 'end-early' || action === 'make-active') {
+    const apiAction = action === 'end-early' ? 'end' : 'activate';
+    btn.disabled = true;
+    try {
+      await api.togglePoolStatus(pool.id, apiAction);
+      showToast(
+        apiAction === 'end' ? `Ended "${pool.name}" early` : `Activated "${pool.name}"`,
+        'success'
+      );
+      await loadPools();
+    } catch (err) {
+      showToast(err.message || 'Failed to update pool status', 'error');
+      btn.disabled = false;
+    }
   } else if (action === 'copy') {
     copyText(pool.publicUrl);
   } else if (action === 'archive') {

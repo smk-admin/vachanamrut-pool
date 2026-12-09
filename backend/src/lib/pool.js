@@ -69,7 +69,7 @@ export async function pickNumber(client, pool) {
 
 export async function confirmAssignment(client, poolId, token, smk) {
   const { rows: poolRows } = await client.query(
-    `SELECT id, starts_at, ends_at, now() AS db_now
+    `SELECT id, starts_at, ends_at, ended_early, now() AS db_now
      FROM pools
      WHERE id = $1`,
     [poolId]
@@ -80,6 +80,9 @@ export async function confirmAssignment(client, poolId, token, smk) {
   }
 
   const pool = poolRows[0];
+  if (pool.ended_early) {
+    return { ok: false, code: 'POOL_ENDED', endsAt: pool.ends_at };
+  }
   const nowMs = new Date(pool.db_now).getTime();
   const startMs = new Date(pool.starts_at).getTime();
   const endMs = new Date(pool.ends_at).getTime();
@@ -134,6 +137,7 @@ export async function confirmAssignment(client, poolId, token, smk) {
 }
 
 export function getPoolWindowStatus(pool, now) {
+  if (pool.ended_early ?? pool.endedEarly) return 'ended';
   const nowMs = new Date(now).getTime();
   const startMs = new Date(pool.starts_at ?? pool.startsAt).getTime();
   const endMs = new Date(pool.ends_at ?? pool.endsAt).getTime();

@@ -16,6 +16,7 @@ import {
   handleCreatePool,
   handleListPools,
   handlePoolAnalytics,
+  handleTogglePoolStatus,
   handleUpdatePool,
 } from './routes/admin.js';
 
@@ -173,7 +174,7 @@ export default {
             if (method === 'GET') return await handleListPools(request, env);
             if (method === 'POST') return await handleCreatePool(request, env);
           }
-          const poolIdMatch = rest.match(/^\/pools\/([0-9a-f-]{36})(?:\/(analytics|archive))?$/i);
+          const poolIdMatch = rest.match(/^\/pools\/([0-9a-f-]{36})(?:\/(analytics|archive|status))?$/i);
           if (poolIdMatch) {
             const poolId = poolIdMatch[1];
             const sub = poolIdMatch[2];
@@ -185,6 +186,9 @@ export default {
             }
             if (sub === 'archive' && method === 'POST') {
               return await handleArchivePool(request, env, poolId);
+            }
+            if (sub === 'status' && method === 'POST') {
+              return await handleTogglePoolStatus(request, env, poolId);
             }
           }
         }
