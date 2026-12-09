@@ -219,4 +219,75 @@ els.pickBtn.addEventListener('click', async () => {
   }
 });
 
+els.smkInput.addEventListener('input', () => {
+  const cleaned = els.smkInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (els.smkInput.value !== cleaned) {
+    els.smkInput.value = cleaned;
+  }
+  els.formError.classList.add('hidden');
+  els.formError.textContent = '';
+  els.acceptBtn.disabled = cleaned.length !== 6;
+});
+
+els.smkForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const smk = els.smkInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!/^[A-Z0-9]{6}$/.test(smk)) {
+    els.formError.textContent = STRINGS.errors.invalidSmk;
+    els.formError.classList.remove('hidden');
+    return;
+  }
+  if (!currentPick?.token) {
+    showBanner(STRINGS.errors.expired, 'error');
+    return;
+  }
+
+  els.formError.classList.add('hidden');
+  setButtonLoading(els.acceptBtn, true);
+
+  try {
+    const res = await fetch(`/api/p/${encodeURIComponent(slug)}/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify({ token: currentPick.token, smk }),
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      if (data?.code === 'RESERVATION_EXPIRED') {
+        if (STORAGE_KEY) sessionStorage.removeItem(STORAGE_KEY);
+        currentPick = null;
+        els.resultCard.classList.add('hidden');
+        els.smkForm.classList.add('hidden');
+        els.pickStage.classList.remove('hidden');
+        setButtonLoading(els.pickBtn, false);
+        showBanner(STRINGS.errors.expired, 'error');
+        return;
+      }
+      const mapped = mapApiError(data, res.status);
+      els.formError.textContent = mapped.message;
+      els.formError.classList.remove('hidden');
+      setButtonLoading(els.acceptBtn, false);
+      return;
+    }
+
+    if (STORAGE_KEY) {
+      sessionStorage.removeItem(STORAGE_KEY);
+    }
+    currentPick = null;
+    els.resultCard.classList.add('hidden');
+    els.smkForm.classList.add('hidden');
+    hideBanner();
+
+    const numText = toGujaratiNumber(data.number);
+    els.successMessage.textContent = STRINGS.successTemplate.replace('{number}', numText);
+    els.successCard.classList.remove('hidden');
+  } catch {
+    els.formError.textContent = STRINGS.errors.network;
+    els.formError.classList.remove('hidden');
+    setButtonLoading(els.acceptBtn, false);
+  }
+});
+
 init();
