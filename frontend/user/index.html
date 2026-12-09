@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light">
+  <title>શ્રી વચનામૃત</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Serif+Gujarati:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/shared/theme.css">
+  <link rel="stylesheet" href="/assets/user/styles.css">
+</head>
+<body>
+  <main class="user-shell">
+    <section class="spiritual-card user-card" aria-labelledby="page-title">
+      <header class="user-header">
+        <div class="om-ornament" aria-hidden="true">ૐ</div>
+        <h1 id="page-title" class="gu-title">શ્રી વચનામૃત</h1>
+        <p id="pool-name" class="pool-name"></p>
+      </header>
+
+      <hr class="divider-gold">
+
+      <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+      <div id="pick-stage" class="pick-stage">
+        <button id="pick-btn" type="button" class="btn-saffron pick-btn" disabled>
+          <span class="btn-label">વચનામૃત નંબર મેળવો</span>
+          <span class="spinner hidden" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <section id="result-card" class="result-card hidden" aria-live="polite">
+        <p id="result-lead" class="result-lead"></p>
+        <div class="number-frame">
+          <span class="frame-om" aria-hidden="true">ૐ</span>
+          <span id="picked-number" class="picked-number"></span>
+        </div>
+        <p id="ack-text" class="ack-text"></p>
+      </section>
+
+      <form id="smk-form" class="smk-form hidden" novalidate>
+        <label for="smk-input" id="smk-label" class="smk-label"></label>
+        <p id="smk-hint" class="smk-hint"></p>
+        <input
+          id="smk-input"
+          name="smk"
+          type="text"
+          maxlength="6"
+          autocapitalize="characters"
+          autocomplete="off"
+          spellcheck="false"
+          inputmode="text"
+          pattern="[A-Za-z0-9]{6}"
+          required
+        >
+        <p id="form-error" class="form-error hidden" role="alert"></p>
+        <button id="accept-btn" type="submit" class="btn-saffron accept-btn" disabled>
+          <span class="btn-label">સ્વીકારો</span>
+          <span class="spinner hidden" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <section id="success-card" class="success-card hidden" aria-live="polite">
+        <div class="success-badge" aria-hidden="true">ૐ</div>
+        <p id="success-message" class="success-message"></p>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="/assets/user/app.js"></script>
+</body>
+</html>
