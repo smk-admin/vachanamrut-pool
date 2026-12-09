@@ -1,0 +1,134 @@
+:root {
+  color-scheme: light only;
+  --saffron: #E8731A;
+  --kesari-deep: #C2410C;
+  --maroon: #7A1F1F;
+  --gold: #C9962B;
+  --gold-soft: #E5C87B;
+  --cream: #FFF8EC;
+  --sandal: #F6E7C8;
+  --ink: #3B2417;
+  --ink-muted: #6E4A36;
+  --surface: #FFFDF8;
+  --border-gold: rgba(201, 150, 43, 0.45);
+  --shadow-sandal: 0 10px 30px rgba(122, 31, 31, 0.09), 0 2px 8px rgba(201, 150, 43, 0.14);
+  --font-gu-body: 'Noto Sans Gujarati', 'Shruti', 'Gujarati Sangam MN', system-ui, sans-serif;
+  --font-gu-heading: 'Noto Serif Gujarati', 'Noto Sans Gujarati', Georgia, serif;
+  --font-en: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --radius-card: 18px;
+  --radius-btn: 14px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--cream);
+  color: var(--ink);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: var(--cream);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(232, 115, 26, 0.08) 0, rgba(232, 115, 26, 0) 42%),
+    radial-gradient(circle at 84% 18%, rgba(201, 150, 43, 0.1) 0, rgba(201, 150, 43, 0) 38%),
+    radial-gradient(circle at 50% 90%, rgba(246, 231, 200, 0.65) 0, rgba(255, 248, 236, 0) 55%),
+    repeating-radial-gradient(
+      circle at 50% 0%,
+      rgba(201, 150, 43, 0.045) 0,
+      rgba(201, 150, 43, 0.045) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  line-height: 1.6;
+}
+
+.spiritual-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-gold);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sandal);
+  position: relative;
+}
+
+.spiritual-card::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(201, 150, 43, 0.22);
+  border-radius: calc(var(--radius-card) - 5px);
+  pointer-events: none;
+}
+
+.om-ornament {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #FFF3DA, var(--sandal));
+  border: 2px solid var(--gold);
+  color: var(--maroon);
+  font-size: 1.85rem;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(201, 150, 43, 0.25);
+  user-select: none;
+}
+
+.divider-gold {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--saffron), var(--gold), transparent);
+  border: 0;
+  margin: 1rem auto;
+  opacity: 0.7;
+}
+
+.btn-saffron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.4rem;
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--gold);
+  background: linear-gradient(180deg, var(--saffron) 0%, var(--kesari-deep) 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(194, 65, 12, 0.26);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-saffron:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(194, 65, 12, 0.34);
+}
+
+.btn-saffron:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-saffron:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--kesari-deep);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
