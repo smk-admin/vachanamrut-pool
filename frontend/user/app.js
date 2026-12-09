@@ -9,7 +9,8 @@ export const STRINGS = {
   smkLabel: 'આપનો SMK-ID દાખલ કરો',
   smkHint: 'આપનો SMK-ID લખો',
   acceptButton: 'સ્વીકારો',
-  successLine1: 'જય સ્વામિનારાયણ! આપનું વચનામૃત',
+  successGreeting: 'જય સ્વામિનારાયણ!',
+  successLine2Prefix: 'આપનું વચનામૃત',
   successLine3: 'નોંધાઈ ગયું છે. કૃપા કરીને વાંચો.',
   errors: {
     invalidLink: 'આ લિંક માન્ય નથી. કૃપા કરીને સાચી લિંક ખોલો.',
@@ -284,16 +285,25 @@ els.smkForm.addEventListener('submit', async (e) => {
     hideBanner();
 
     const titleText = data.title || toGujaratiNumber(data.number);
+    const smkText = data.smk || smk;
     els.successMessage.innerHTML = '';
+
     const line1 = document.createElement('span');
     line1.className = 'success-line';
-    line1.textContent = STRINGS.successLine1;
+    line1.textContent = `${STRINGS.successGreeting} ${smkText}`;
+
     const line2 = document.createElement('span');
-    line2.className = 'success-title';
-    line2.textContent = `"${titleText}"`;
+    line2.className = 'success-line';
+    line2.append(`${STRINGS.successLine2Prefix} `);
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'success-title';
+    titleSpan.textContent = `"${titleText}"`;
+    line2.append(titleSpan);
+
     const line3 = document.createElement('span');
     line3.className = 'success-line';
     line3.textContent = STRINGS.successLine3;
+
     els.successMessage.append(line1, line2, line3);
     els.successCard.classList.remove('hidden');
   } catch {

@@ -234,9 +234,9 @@ body {
 }
 
 .success-title {
-  display: block;
+  display: inline;
   font-family: var(--font-gu-heading);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   color: var(--kesari-deep);
 }
 
