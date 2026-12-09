@@ -367,3 +367,93 @@ els.poolsCards.addEventListener('click', handlePoolActionClick);
 els.refreshPoolsBtn.addEventListener('click', loadPools);
 
 loadPools();
+
+async function openAnalytics(pool) {
+  activeAnalyticsPoolId = pool.id;
+  els.modalTitle.textContent = `Analytics: ${pool.name}`;
+  els.modalSubtitle.textContent = `Status: ${pool.status.toUpperCase()} • ${pool.timezone}`;
+  els.analyticsModal.classList.remove('hidden');
+  await refreshAnalytics();
+}
+
+function closeAnalytics() {
+  els.analyticsModal.classList.add('hidden');
+  activeAnalyticsPoolId = null;
+}
+
+async function refreshAnalytics() {
+  if (!activeAnalyticsPoolId) return;
+  try {
+    const data = await api.analytics(activeAnalyticsPoolId);
+    renderAnalytics(data);
+  } catch (err) {
+    showToast(err.message || 'Failed to load analytics', 'error');
+  }
+}
+
+function renderAnalytics(data) {
+  const stats = [
+    { label: 'Total Picks', value: data.totalPicked },
+    { label: 'Current Cycle', value: data.currentCycle },
+    { label: 'Completed Cycles', value: data.completedCycles },
+    { label: 'Cycle Progress', value: `${data.percentComplete}% (${data.currentCycleCount}/${data.totalInCycle})` },
+    { label: 'Pending Reservations', value: data.reservedPending },
+  ];
+
+  els.analyticsStats.innerHTML = stats
+    .map(
+      (s) => `
+      <div class="stat-tile">
+        <div class="stat-label">${escapeHtml(s.label)}</div>
+        <div class="stat-value">${escapeHtml(s.value)}</div>
+      </div>`
+    )
+    .join('');
+
+  els.progressPct.textContent = `${data.percentComplete}%`;
+  els.progressBar.style.width = `${Math.min(100, Math.max(0, data.percentComplete))}%`;
+
+  els.pickedCount.textContent = data.pickedNumbers.length;
+  els.pickedGrid.innerHTML = data.pickedNumbers
+    .map(
+      (item) =>
+        `<span class="num-chip chip-picked" title="${escapeHtml(item.title)}">${item.number}</span>`
+    )
+    .join('');
+
+  els.remainingCount.textContent = data.remainingNumbers.length;
+  els.remainingGrid.innerHTML = data.remainingNumbers
+    .map(
+      (item) =>
+        `<span class="num-chip chip-remaining" title="${escapeHtml(item.title)}">${item.number}</span>`
+    )
+    .join('');
+
+  if (!data.recent || data.recent.length === 0) {
+    els.recentTbody.innerHTML =
+      '<tr><td colspan="4" class="recent-empty">No confirmed assignments yet.</td></tr>';
+  } else {
+    els.recentTbody.innerHTML = data.recent
+      .map(
+        (r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.smk)}</strong></td>
+          <td>${r.number}</td>
+          <td>${r.cycle}</td>
+          <td>${escapeHtml(new Date(r.confirmedAt).toLocaleString())}</td>
+        </tr>`
+      )
+      .join('');
+  }
+}
+
+els.closeModalBtn.addEventListener('click', closeAnalytics);
+els.refreshAnalyticsBtn.addEventListener('click', refreshAnalytics);
+els.analyticsModal.addEventListener('click', (e) => {
+  if (e.target === els.analyticsModal) closeAnalytics();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !els.analyticsModal.classList.contains('hidden')) {
+    closeAnalytics();
+  }
+});
