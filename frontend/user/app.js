@@ -7,7 +7,6 @@ export const STRINGS = {
   resultLead: 'આપનું વચનામૃત',
   ackText: 'કૃપા કરીને આ વચનામૃત વાંચવા માટે સ્વીકારો.',
   smkLabel: 'આપનો SMK-ID દાખલ કરો',
-  smkHint: 'આપનો SMK-ID લખો',
   acceptButton: 'સ્વીકારો',
   pickAnotherButton: 'બીજું વચનામૃત મેળવો',
   successGreeting: 'જય સ્વામિનારાયણ!',
@@ -63,7 +62,6 @@ const els = {
   ackText: document.getElementById('ack-text'),
   smkForm: document.getElementById('smk-form'),
   smkLabel: document.getElementById('smk-label'),
-  smkHint: document.getElementById('smk-hint'),
   smkInput: document.getElementById('smk-input'),
   formError: document.getElementById('form-error'),
   acceptBtn: document.getElementById('accept-btn'),
@@ -98,7 +96,6 @@ function populateStaticText() {
   els.resultLead.textContent = STRINGS.resultLead;
   els.ackText.textContent = STRINGS.ackText;
   els.smkLabel.textContent = STRINGS.smkLabel;
-  els.smkHint.textContent = STRINGS.smkHint;
   els.acceptBtn.querySelector('.btn-label').textContent = STRINGS.acceptButton;
   els.pickAnotherBtn.textContent = STRINGS.pickAnotherButton;
 }
