@@ -1,0 +1,12 @@
+{
+  "name": "vachanamrut-pool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vachanamrut Pool App",
+  "scripts": {
+    "dev": "npm --prefix backend run dev",
+    "deploy": "npm --prefix backend run deploy",
+    "migrate": "npm --prefix backend run migrate",
+    "test:concurrency": "npm --prefix backend run test:concurrency"
+  }
+}
