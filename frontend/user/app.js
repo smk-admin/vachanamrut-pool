@@ -7,7 +7,7 @@ export const STRINGS = {
   resultLead: 'આપનું વચનામૃત',
   ackText: 'કૃપા કરીને આ વચનામૃત વાંચવા માટે સ્વીકારો.',
   smkLabel: 'આપનો SMK-ID દાખલ કરો',
-  smkHint: 'આપનો SMK-ID લખો (દા.ત. 123, AB12, વગેરે)',
+  smkHint: 'આપનો SMK-ID લખો',
   acceptButton: 'સ્વીકારો',
   successTemplate: 'જય સ્વામિનારાયણ! આપનું વચનામૃત "{title}" નોંધાઈ ગયું છે. કૃપા કરીને વાંચો.',
   errors: {
