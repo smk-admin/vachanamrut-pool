@@ -119,13 +119,13 @@ let endManuallyEdited = false;
 let poolsCache = [];
 let activeAnalyticsPoolId = null;
 
-function addDaysToLocalDateTime(localStr, days) {
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(localStr)) return '';
-  const [datePart, timePart] = localStr.split('T');
-  const [y, m, d] = datePart.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + days));
+function addHoursToLocalDateTime(localStr, hours) {
+  const m = localStr.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (!m) return '';
+  const [, y, mo, d, hh, mm] = m.map(Number);
+  const dt = new Date(Date.UTC(y, mo - 1, d, hh + hours, mm));
   const pad = (n) => String(n).padStart(2, '0');
-  return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}T${timePart}`;
+  return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}:${pad(dt.getUTCMinutes())}`;
 }
 
 function checkDateOrderLive() {
@@ -138,20 +138,25 @@ function checkDateOrderLive() {
   }
 }
 
-els.poolStart.addEventListener('input', () => {
+function handleStartDateUpdate() {
   if (els.poolStart.value && (!endManuallyEdited || !els.poolEnd.value)) {
-    const autoEnd = addDaysToLocalDateTime(els.poolStart.value, 2);
+    const autoEnd = addHoursToLocalDateTime(els.poolStart.value, 4);
     if (autoEnd) {
       els.poolEnd.value = autoEnd;
     }
   }
   checkDateOrderLive();
-});
+}
 
-els.poolEnd.addEventListener('input', () => {
+function handleEndDateUpdate() {
   endManuallyEdited = Boolean(els.poolEnd.value);
   checkDateOrderLive();
-});
+}
+
+els.poolStart.addEventListener('input', handleStartDateUpdate);
+els.poolStart.addEventListener('change', handleStartDateUpdate);
+els.poolEnd.addEventListener('input', handleEndDateUpdate);
+els.poolEnd.addEventListener('change', handleEndDateUpdate);
 
 // Searchable timezone combobox
 const allTimezones = getOrderedTimezones();
