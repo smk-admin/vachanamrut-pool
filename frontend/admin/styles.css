@@ -477,6 +477,76 @@ body {
   color: var(--maroon);
 }
 
+.chapter-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.chapter-header-row h3 {
+  margin: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.chapter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.chapter-group {
+  padding: 0.8rem 0.9rem;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-gold);
+}
+
+.chapter-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.chapter-name {
+  font-family: var(--font-gu-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--maroon);
+}
+
+.chapter-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
 .chip-grid {
   display: flex;
   flex-wrap: wrap;
@@ -487,24 +557,25 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
+  min-width: 34px;
   height: 30px;
   padding: 0 0.45rem;
   border-radius: 8px;
-  font-size: 0.82rem;
+  font-family: var(--font-gu-body);
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: default;
 }
 
 .chip-picked {
-  background: var(--saffron);
-  color: #FFFFFF;
-  border: 1px solid var(--kesari-deep);
+  background: #ECFDF5;
+  color: #166534;
+  border: 1.5px solid #86EFAC;
 }
 
 .chip-remaining {
   background: #FFFFFF;
-  color: var(--maroon);
+  color: var(--ink-muted);
   border: 1px solid var(--border-gold);
 }
 

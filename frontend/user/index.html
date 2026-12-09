@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="light">
-  <title>શ્રી વચનામૃત</title>
+  <title>જય સ્વામિનારાયણ — શ્રી વચનામૃત</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Serif+Gujarati:wght@600;700&display=swap" rel="stylesheet">
@@ -16,7 +16,8 @@
   <main class="user-shell">
     <section class="spiritual-card user-card" aria-labelledby="page-title">
       <header class="user-header">
-        <div class="om-ornament" aria-hidden="true">ૐ</div>
+        <div class="namaste-ornament" aria-hidden="true">🙏</div>
+        <p id="greeting-text" class="greeting-text">જય સ્વામિનારાયણ</p>
         <h1 id="page-title" class="gu-title">શ્રી વચનામૃત</h1>
         <p id="pool-name" class="pool-name"></p>
       </header>
@@ -34,9 +35,9 @@
 
       <section id="result-card" class="result-card hidden" aria-live="polite">
         <p id="result-lead" class="result-lead"></p>
-        <div class="number-frame">
-          <span class="frame-om" aria-hidden="true">ૐ</span>
-          <span id="picked-number" class="picked-number"></span>
+        <div class="number-banner">
+          <span class="banner-icon" aria-hidden="true">🙏</span>
+          <span id="picked-number" class="picked-title"></span>
         </div>
         <p id="ack-text" class="ack-text"></p>
       </section>
@@ -48,12 +49,11 @@
           id="smk-input"
           name="smk"
           type="text"
-          maxlength="6"
+          maxlength="32"
           autocapitalize="characters"
           autocomplete="off"
           spellcheck="false"
           inputmode="text"
-          pattern="[A-Za-z0-9]{6}"
           required
         >
         <p id="form-error" class="form-error hidden" role="alert"></p>
@@ -64,7 +64,7 @@
       </form>
 
       <section id="success-card" class="success-card hidden" aria-live="polite">
-        <div class="success-badge" aria-hidden="true">ૐ</div>
+        <div class="success-badge" aria-hidden="true">🙏</div>
         <p id="success-message" class="success-message"></p>
       </section>
     </section>

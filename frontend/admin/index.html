@@ -18,10 +18,10 @@
   <div class="admin-shell">
     <header class="admin-header spiritual-card">
       <div class="header-brand">
-        <div class="om-ornament" aria-hidden="true">ૐ</div>
+        <div class="namaste-ornament" aria-hidden="true">🙏</div>
         <div>
           <h1 class="admin-title">Vachanamrut Pool Admin</h1>
-          <p class="admin-subtitle">Create and manage spiritual reading pools</p>
+          <p class="admin-subtitle">Jay Swaminarayan — Create and manage spiritual reading pools</p>
         </div>
       </div>
     </header>
@@ -130,13 +130,20 @@
 
         <div class="grids-section">
           <div class="chip-section">
-            <h3>Picked in Current Cycle (<span id="picked-count">0</span>)</h3>
-            <div id="picked-grid" class="chip-grid"></div>
-          </div>
-
-          <div class="chip-section">
-            <h3>Remaining in Current Cycle (<span id="remaining-count">0</span>)</h3>
-            <div id="remaining-grid" class="chip-grid"></div>
+            <div class="chapter-header-row">
+              <h3>Vachanamrut Status by Chapter</h3>
+              <div class="legend" aria-label="Status legend">
+                <span class="legend-item">
+                  <span class="legend-swatch chip-picked" aria-hidden="true"></span>
+                  <span>Picked (<span id="picked-count">0</span>)</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch chip-remaining" aria-hidden="true"></span>
+                  <span>Remaining (<span id="remaining-count">0</span>)</span>
+                </span>
+              </div>
+            </div>
+            <div id="chapter-grid" class="chapter-list"></div>
           </div>
         </div>
 

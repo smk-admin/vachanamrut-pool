@@ -2,12 +2,11 @@ import { isValidZone, zonedToUtcISO } from './time.js';
 
 export const ALLOW_MULTIPLE_PER_SMK = true;
 
-const SMK_RE = /^[A-Z0-9]{6}$/;
-
 export function normalizeSmk(input) {
   if (typeof input !== 'string') return null;
   const normalized = input.trim().toUpperCase();
-  return SMK_RE.test(normalized) ? normalized : null;
+  if (normalized.length < 1 || normalized.length > 32) return null;
+  return normalized;
 }
 
 export function validatePoolInput(body) {

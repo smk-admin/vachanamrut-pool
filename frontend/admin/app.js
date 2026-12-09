@@ -103,9 +103,8 @@ const els = {
   progressPct: document.getElementById('progress-pct'),
   progressBar: document.getElementById('progress-bar'),
   pickedCount: document.getElementById('picked-count'),
-  pickedGrid: document.getElementById('picked-grid'),
   remainingCount: document.getElementById('remaining-count'),
-  remainingGrid: document.getElementById('remaining-grid'),
+  chapterGrid: document.getElementById('chapter-grid'),
   recentTbody: document.getElementById('recent-tbody'),
 };
 
@@ -414,20 +413,48 @@ function renderAnalytics(data) {
   els.progressBar.style.width = `${Math.min(100, Math.max(0, data.percentComplete))}%`;
 
   els.pickedCount.textContent = data.pickedNumbers.length;
-  els.pickedGrid.innerHTML = data.pickedNumbers
-    .map(
-      (item) =>
-        `<span class="num-chip chip-picked" title="${escapeHtml(item.title)}">${item.number}</span>`
-    )
-    .join('');
-
   els.remainingCount.textContent = data.remainingNumbers.length;
-  els.remainingGrid.innerHTML = data.remainingNumbers
-    .map(
-      (item) =>
-        `<span class="num-chip chip-remaining" title="${escapeHtml(item.title)}">${item.number}</span>`
-    )
-    .join('');
+
+  const pickedSet = new Set(data.pickedNumbers.map((item) => item.number));
+  const allItems = [...data.pickedNumbers, ...data.remainingNumbers].sort(
+    (a, b) => a.number - b.number
+  );
+
+  const chapters = new Map();
+  for (const item of allItems) {
+    const parts = item.title.split(' - ');
+    const chapterName = parts[0] ? parts[0].trim() : 'Other';
+    const localNum = parts[1] ? parts[1].trim() : String(item.number);
+    if (!chapters.has(chapterName)) {
+      chapters.set(chapterName, { total: 0, picked: 0, items: [] });
+    }
+    const group = chapters.get(chapterName);
+    const isPicked = pickedSet.has(item.number);
+    group.total += 1;
+    if (isPicked) group.picked += 1;
+    group.items.push({ ...item, localNum, isPicked });
+  }
+
+  const chaptersHtml = [];
+  for (const [chapterName, group] of chapters.entries()) {
+    const chipsHtml = group.items
+      .map((item) => {
+        const cls = item.isPicked ? 'chip-picked' : 'chip-remaining';
+        return `<span class="num-chip ${cls}" title="${escapeHtml(item.title)} (#${item.number})">${escapeHtml(item.localNum)}</span>`;
+      })
+      .join('');
+
+    chaptersHtml.push(`
+      <div class="chapter-group">
+        <div class="chapter-group-head">
+          <span class="chapter-name">${escapeHtml(chapterName)}</span>
+          <span class="chapter-count">${group.picked} / ${group.total} picked</span>
+        </div>
+        <div class="chip-grid">${chipsHtml}</div>
+      </div>
+    `);
+  }
+  els.chapterGrid.innerHTML = chaptersHtml.join('');
 
   if (!data.recent || data.recent.length === 0) {
     els.recentTbody.innerHTML =

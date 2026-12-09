@@ -1,19 +1,20 @@
 const GUJARATI_DIGITS = ['૦', '૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯'];
 
 export const STRINGS = {
+  greeting: 'જય સ્વામિનારાયણ',
   pageTitle: 'શ્રી વચનામૃત',
   pickButton: 'વચનામૃત નંબર મેળવો',
-  resultLead: 'આપનો વચનામૃત નંબર',
+  resultLead: 'આપનું વચનામૃત',
   ackText: 'કૃપા કરીને આ વચનામૃત વાંચવા માટે સ્વીકારો.',
   smkLabel: 'આપનો SMK-ID દાખલ કરો',
-  smkHint: '૬ અક્ષર (અંગ્રેજી અક્ષર અથવા અંક)',
+  smkHint: 'આપનો SMK-ID લખો (દા.ત. 123, AB12, વગેરે)',
   acceptButton: 'સ્વીકારો',
-  successTemplate: 'જય સ્વામિનારાયણ! આપનું વચનામૃત નંબર {number} નોંધાઈ ગયું છે. કૃપા કરીને વાંચો.',
+  successTemplate: 'જય સ્વામિનારાયણ! આપનું વચનામૃત "{title}" નોંધાઈ ગયું છે. કૃપા કરીને વાંચો.',
   errors: {
     invalidLink: 'આ લિંક માન્ય નથી. કૃપા કરીને સાચી લિંક ખોલો.',
     notStarted: 'આ સમૂહ હજી શરૂ થયો નથી. શરૂઆત: {start}',
     ended: 'આ સમૂહ પૂર્ણ થયો છે.',
-    invalidSmk: 'કૃપા કરીને ૬ અક્ષરનો સાચો SMK-ID દાખલ કરો.',
+    invalidSmk: 'કૃપા કરીને આપનો SMK-ID દાખલ કરો.',
     expired: 'સમય પૂર્ણ થયો, ફરી પ્રયત્ન કરો.',
     rateLimited: 'ઘણા બધા પ્રયત્નો થયા છે. થોડી વાર પછી ફરી પ્રયત્ન કરો.',
     generic: 'કંઈક ભૂલ થઈ. ફરી પ્રયત્ન કરો.',
@@ -157,7 +158,7 @@ async function init() {
 function showPickedState(pick) {
   currentPick = pick;
   els.pickStage.classList.add('hidden');
-  els.pickedNumber.textContent = toGujaratiNumber(pick.number);
+  els.pickedNumber.textContent = pick.title || toGujaratiNumber(pick.number);
   els.resultCard.classList.remove('hidden');
   els.smkForm.classList.remove('hidden');
   els.smkInput.focus();
@@ -220,19 +221,20 @@ els.pickBtn.addEventListener('click', async () => {
 });
 
 els.smkInput.addEventListener('input', () => {
-  const cleaned = els.smkInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  const cleaned = els.smkInput.value.toUpperCase();
   if (els.smkInput.value !== cleaned) {
     els.smkInput.value = cleaned;
   }
+  const trimmed = cleaned.trim();
   els.formError.classList.add('hidden');
   els.formError.textContent = '';
-  els.acceptBtn.disabled = cleaned.length !== 6;
+  els.acceptBtn.disabled = trimmed.length < 1 || trimmed.length > 32;
 });
 
 els.smkForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const smk = els.smkInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (!/^[A-Z0-9]{6}$/.test(smk)) {
+  const smk = els.smkInput.value.trim().toUpperCase();
+  if (smk.length < 1 || smk.length > 32) {
     els.formError.textContent = STRINGS.errors.invalidSmk;
     els.formError.classList.remove('hidden');
     return;
@@ -280,8 +282,8 @@ els.smkForm.addEventListener('submit', async (e) => {
     els.smkForm.classList.add('hidden');
     hideBanner();
 
-    const numText = toGujaratiNumber(data.number);
-    els.successMessage.textContent = STRINGS.successTemplate.replace('{number}', numText);
+    const titleText = data.title || toGujaratiNumber(data.number);
+    els.successMessage.textContent = STRINGS.successTemplate.replace('{title}', titleText);
     els.successCard.classList.remove('hidden');
   } catch {
     els.formError.textContent = STRINGS.errors.network;

@@ -1,3 +1,4 @@
+import { getTitle } from '../data.js';
 import { withClient, withTransaction } from '../db.js';
 import { badRequest, conflict, json, notFound } from '../lib/http.js';
 import { confirmAssignment, getPoolWindowStatus, pickNumber } from '../lib/pool.js';
@@ -56,7 +57,13 @@ export async function handlePickNumber(request, env, slug) {
     }
 
     const picked = await pickNumber(client, pool);
-    return { kind: 'ok', data: picked };
+    return {
+      kind: 'ok',
+      data: {
+        ...picked,
+        title: getTitle(picked.number),
+      },
+    };
   });
 
   if (outcome.kind === 'not_found') return notFound();
@@ -89,7 +96,7 @@ export async function handleConfirmAssignment(request, env, slug) {
 
   const smk = normalizeSmk(body?.smk);
   if (!smk) {
-    return badRequest('SMK-ID must be 6 alphanumeric characters', 'INVALID_SMK');
+    return badRequest('SMK-ID is required (1 to 32 characters)', 'INVALID_SMK');
   }
 
   const outcome = await withTransaction(env, async (client) => {
@@ -121,5 +128,9 @@ export async function handleConfirmAssignment(request, env, slug) {
     return badRequest('Could not confirm assignment', outcome.code);
   }
 
-  return json({ number: outcome.number, smk: outcome.smk });
+  return json({
+    number: outcome.number,
+    title: getTitle(outcome.number),
+    smk: outcome.smk,
+  });
 }

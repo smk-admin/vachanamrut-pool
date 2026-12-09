@@ -9,13 +9,13 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.25rem 1rem;
+  padding: 1rem;
 }
 
 .user-card {
   width: 100%;
   max-width: 480px;
-  padding: 2rem 1.5rem;
+  padding: 1.5rem 1.35rem;
   text-align: center;
 }
 
@@ -23,33 +23,44 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
+}
+
+.greeting-text {
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--kesari-deep);
 }
 
 .gu-title {
-  margin: 0.25rem 0 0;
+  margin: 0;
   font-family: var(--font-gu-heading);
-  font-size: 2rem;
+  font-size: 1.8rem;
   font-weight: 700;
   color: var(--maroon);
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .pool-name {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--ink-muted);
-  min-height: 1.6em;
+  min-height: 1.4em;
+}
+
+.user-card .divider-gold {
+  margin: 0.75rem auto;
 }
 
 .status-banner {
-  margin: 1rem 0;
-  padding: 0.9rem 1rem;
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
   border-radius: 12px;
   font-size: 1rem;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.45;
   border: 1px solid transparent;
 }
 
@@ -72,96 +83,91 @@ body {
 }
 
 .pick-stage {
-  margin: 1.5rem 0 0.5rem;
+  margin: 1.1rem 0 0.35rem;
 }
 
 .pick-btn {
   width: 100%;
-  min-height: 64px;
+  min-height: 60px;
   font-family: var(--font-gu-body);
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   letter-spacing: 0.01em;
 }
 
 .result-card {
-  margin-top: 1.25rem;
+  margin-top: 0.65rem;
 }
 
 .result-lead {
-  margin: 0 0 0.9rem;
-  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--maroon);
 }
 
-.number-frame {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
+.number-banner {
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 156px;
-  height: 156px;
-  margin: 0 auto 1rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #FFFDF8 0%, var(--sandal) 100%);
-  border: 3px solid var(--gold);
-  box-shadow:
-    0 0 0 6px rgba(232, 115, 26, 0.14),
-    0 10px 24px rgba(122, 31, 31, 0.14);
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  margin: 0 auto 0.65rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FFFDF8 0%, var(--sandal) 100%);
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 14px rgba(122, 31, 31, 0.1);
 }
 
-.frame-om {
-  font-size: 1.1rem;
-  color: var(--saffron);
+.banner-icon {
+  font-size: 1.35rem;
   line-height: 1;
-  margin-bottom: 0.25rem;
 }
 
-.picked-number {
+.picked-title {
   font-family: var(--font-gu-heading);
-  font-size: 3.1rem;
+  font-size: 1.65rem;
   font-weight: 700;
   color: var(--maroon);
-  line-height: 1.05;
+  line-height: 1.25;
 }
 
 .ack-text {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   color: var(--ink);
 }
 
 .smk-form {
-  margin-top: 1.25rem;
-  padding-top: 1.15rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
   border-top: 1px dashed var(--border-gold);
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.4rem;
   text-align: center;
 }
 
 .smk-label {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--maroon);
 }
 
 .smk-hint {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: var(--ink-muted);
 }
 
 #smk-input {
   width: 100%;
-  min-height: 52px;
-  padding: 0.65rem 1rem;
+  min-height: 48px;
+  padding: 0.55rem 0.9rem;
   font-family: var(--font-en);
-  font-size: 1.45rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.12em;
   text-align: center;
   text-transform: uppercase;
   color: var(--maroon);
@@ -177,23 +183,23 @@ body {
 }
 
 .form-error {
-  margin: 0.25rem 0 0;
-  font-size: 0.98rem;
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
   font-weight: 600;
   color: #7A1F1F;
 }
 
 .accept-btn {
   width: 100%;
-  min-height: 52px;
-  margin-top: 0.5rem;
+  min-height: 48px;
+  margin-top: 0.35rem;
   font-family: var(--font-gu-body);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
 }
 
 .success-card {
-  margin-top: 1.25rem;
-  padding: 1.5rem 1.1rem;
+  margin-top: 0.9rem;
+  padding: 1.25rem 1rem;
   border-radius: 14px;
   background: linear-gradient(180deg, #FFF7E4 0%, var(--sandal) 100%);
   border: 1.5px solid var(--gold);
@@ -203,21 +209,21 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 0.75rem;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.6rem;
   border-radius: 50%;
   background: var(--saffron);
   color: #FFFFFF;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
 }
 
 .success-message {
   margin: 0;
-  font-size: 1.18rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: var(--maroon);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .spinner {
@@ -237,6 +243,6 @@ body {
 
 @media (min-width: 600px) {
   .user-card {
-    padding: 2.5rem 2.25rem;
+    padding: 1.75rem 2rem;
   }
 }

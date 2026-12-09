@@ -90,6 +90,8 @@ try {
   for (const r of pickResults) {
     assert.equal(r.status, 200, `Expected 200 from pick, got ${r.status}: ${JSON.stringify(r.data)}`);
     assert.equal(r.data.cycle, 1, `Expected cycle 1, got ${r.data.cycle}`);
+    assert.equal(typeof r.data.title, 'string', 'Pick should return Vachanamrut title');
+    assert.ok(r.data.title.includes(' - '), 'Title should have "<chapter> - <number>" format');
   }
   const pickedNums = new Set(pickResults.map((r) => r.data.number));
   assert.equal(pickedNums.size, 262, 'All 262 picked numbers in cycle 1 must be unique');
@@ -134,14 +136,23 @@ try {
   assert.equal(ana.data.reservedPending, 10, 'Expected reservedPending = 10');
   console.log('PASS: Analytics verified (completedCycles=1, currentCycleCount=10)');
 
-  // 6. Test bad SMK-IDs rejected
+  // 6. Test empty SMK-ID rejected, and flexible (3-digit / 4-char) SMK-ID accepted
   const badSmk = await apiJson(`/api/p/${pool.slug}/confirm`, {
     method: 'POST',
-    body: JSON.stringify({ token: cycle2Picks[0].data.token, smk: 'BAD!' }),
+    body: JSON.stringify({ token: cycle2Picks[0].data.token, smk: '   ' }),
   });
   assert.equal(badSmk.status, 400);
   assert.equal(badSmk.data.code, 'INVALID_SMK');
-  console.log('PASS: Bad SMK-ID rejected with INVALID_SMK');
+  console.log('PASS: Empty SMK-ID rejected with INVALID_SMK');
+
+  const shortSmk = await apiJson(`/api/p/${pool.slug}/confirm`, {
+    method: 'POST',
+    body: JSON.stringify({ token: cycle2Picks[1].data.token, smk: '123' }),
+  });
+  assert.equal(shortSmk.status, 200);
+  assert.equal(shortSmk.data.smk, '123');
+  assert.ok(shortSmk.data.title.includes(' - '));
+  console.log('PASS: 3-digit SMK-ID accepted and returned chapter title');
 
   // 7. Test expired reservation (set reserved_at back 11 minutes via SQL)
   const expToken = cycle2Picks[0].data.token;
