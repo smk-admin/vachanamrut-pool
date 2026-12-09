@@ -1,0 +1,8 @@
+# ==============================================================================
+# PRODUCTION ENVIRONMENT CONFIG (.prod.vars.example)
+# Copy to .prod.vars and fill in real values.
+# ==============================================================================
+
+DATABASE_URL=postgresql://postgres.<project-ref>:<password>@aws-0-us-west-2.pooler.supabase.com:6543/postgres?uselibpqcompat=true&sslmode=require
+DB_SCHEMA=vachanamrut_pool
+ADMIN_SECRET=replace-with-48-hex-char-secret

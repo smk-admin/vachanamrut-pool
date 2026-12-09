@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
 import pg from 'pg';
+import { loadVarsForCli } from './load-vars.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const backendDir = path.resolve(__dirname, '..');
 
-dotenv.config({ path: path.join(backendDir, '.env') });
+const env = loadVarsForCli();
 
 const DATABASE_URL = process.env.DATABASE_URL;
 const DB_SCHEMA = process.env.DB_SCHEMA || 'vachanamrut_pool';
@@ -28,7 +28,15 @@ const files = fs
   .filter((f) => f.endsWith('.sql'))
   .sort();
 
-const client = new pg.Client({ connectionString: DATABASE_URL });
+const needsInsecureSsl =
+  DATABASE_URL.includes('sslmode=require') &&
+  !DATABASE_URL.includes('uselibpqcompat=true');
+const client = new pg.Client(
+  needsInsecureSsl
+    ? { connectionString: DATABASE_URL, ssl: { rejectUnauthorized: false } }
+    : { connectionString: DATABASE_URL }
+);
+console.info(`[Migrate] Running migrations for environment: ${env.toUpperCase()} (schema: ${DB_SCHEMA})`);
 
 try {
   await client.connect();

@@ -5,8 +5,13 @@
   "main": "src/index.js",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "build": "wrangler deploy --dry-run --outdir=dist",
+    "build:prod": "wrangler deploy --env prod --profile org --dry-run --outdir=dist",
+    "deploy": "wrangler deploy --env prod --profile org && node scripts/sync-secrets.mjs --prod",
+    "deploy:prod": "wrangler deploy --env prod --profile org && node scripts/sync-secrets.mjs --prod",
+    "secrets:prod": "node scripts/sync-secrets.mjs --prod",
     "migrate": "node scripts/migrate.mjs",
+    "db:migrate:prod": "node scripts/migrate.mjs --prod",
     "test:concurrency": "node scripts/concurrency-test.mjs"
   },
   "keywords": [],

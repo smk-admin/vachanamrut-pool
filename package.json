@@ -5,8 +5,14 @@
   "description": "Vachanamrut Pool App",
   "scripts": {
     "dev": "npm --prefix backend run dev",
-    "deploy": "npm --prefix backend run deploy",
+    "build": "npm --prefix backend run build",
+    "build:prod": "npm --prefix backend run build:prod",
+    "deploy": "npm run deploy:prod",
+    "deploy:prod": "npm run db:migrate:prod && npm --prefix backend run deploy:prod",
+    "secrets:prod": "npm --prefix backend run secrets:prod",
     "migrate": "npm --prefix backend run migrate",
+    "db:migrate": "npm --prefix backend run migrate",
+    "db:migrate:prod": "npm --prefix backend run db:migrate:prod",
     "test:concurrency": "npm --prefix backend run test:concurrency"
   }
 }

@@ -22,13 +22,22 @@ function isTransientConnectError(err) {
   );
 }
 
-async function connectClient(connectionString, schema) {
+function buildClientConfig(connectionString) {
+  const needsInsecureSsl =
+    connectionString.includes('sslmode=require') &&
+    !connectionString.includes('uselibpqcompat=true');
+  return needsInsecureSsl
+    ? { connectionString, ssl: { rejectUnauthorized: false } }
+    : { connectionString };
+}
+
+async function connectClient(connectionString) {
   const maxAttempts = 6;
+  const clientConfig = buildClientConfig(connectionString);
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const client = new pg.Client({ connectionString });
+    const client = new pg.Client(clientConfig);
     try {
       await client.connect();
-      await client.query(`SET search_path TO ${schema}, public`);
       return client;
     } catch (err) {
       await client.end().catch(() => {});
@@ -41,31 +50,32 @@ async function connectClient(connectionString, schema) {
   }
 }
 
-export async function withClient(env, fn) {
+export async function withTransaction(env, fn) {
   const connectionString = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
   if (!connectionString) {
     throw new Error('Missing database connection string');
   }
 
   const schema = getSchema(env);
-  const client = await connectClient(connectionString, schema);
+  const client = await connectClient(connectionString);
   try {
-    return await fn(client);
+    await client.query('BEGIN');
+    try {
+      // Pin search_path per-transaction so Hyperdrive / Supavisor transaction pooling
+      // routes all statements to the same backend connection without leaking session state.
+      await client.query(`SET LOCAL search_path TO ${schema}, public`);
+      const result = await fn(client);
+      await client.query('COMMIT');
+      return result;
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      throw err;
+    }
   } finally {
     await client.end().catch(() => {});
   }
 }
 
-export async function withTransaction(env, fn) {
-  return withClient(env, async (client) => {
-    await client.query('BEGIN');
-    try {
-      const result = await fn(client);
-      await client.query('COMMIT');
-      return result;
-    } catch (err) {
-      await client.query('ROLLBACK');
-      throw err;
-    }
-  });
+export async function withClient(env, fn) {
+  return withTransaction(env, fn);
 }

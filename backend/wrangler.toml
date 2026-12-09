@@ -8,11 +8,41 @@ directory = "../frontend"
 binding = "ASSETS"
 run_worker_first = true
 
+[dev]
+ip = "127.0.0.1"
+port = 8787
+
 [vars]
 DB_SCHEMA = "vachanamrut_pool"
 
-# Production Hyperdrive binding (uncomment and fill in your Hyperdrive config ID before `npm run deploy`):
-# [[hyperdrive]]
-# binding = "HYPERDRIVE"
-# id = "<your-hyperdrive-id>"
-# localConnectionString = "postgresql://user:password@localhost:5432/vachanamrut"
+# ==============================================================================
+# ENVIRONMENT: PRODUCTION (Org Cloudflare + Org Supabase)
+# Profile: org (admin@smk-usa.org)
+# Deploy with: npm run deploy:prod
+# ==============================================================================
+[env.prod]
+name = "vachanamrut-pool"
+account_id = "39514b21d9ca472678187ef5e14dd1ad"
+workers_dev = true
+# routes = [
+#   { pattern = "pool.smk-usa.org", custom_domain = true }
+# ]
+
+[env.prod.vars]
+DB_SCHEMA = "vachanamrut_pool"
+NODE_ENV = "production"
+
+[[env.prod.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "8ef473f2d64d49daa6711a9e9409d008"
+
+# ==============================================================================
+# SECRETS MANAGEMENT:
+# Synced automatically by `npm run deploy:prod` or `npm run secrets:prod`
+# from backend/.prod.vars using:
+#   npx wrangler secret bulk --env prod --profile org
+#
+# Required Secrets:
+#   - DATABASE_URL (Supabase Transaction Pooler connection string, port 6543)
+#   - ADMIN_SECRET
+# ==============================================================================
