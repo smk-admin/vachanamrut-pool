@@ -222,3 +222,148 @@ els.poolForm.addEventListener('submit', async (e) => {
 });
 
 populateTimezones(els.poolTz);
+
+function formatInZone(isoString, timeZone) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(isoString));
+  } catch {
+    return isoString;
+  }
+}
+
+function statusBadgeHtml(status) {
+  const label = status.charAt(0).toUpperCase() + status.slice(1);
+  return `<span class="badge badge-${escapeHtml(status)}">${escapeHtml(label)}</span>`;
+}
+
+function enterEditMode(pool) {
+  editingPoolId = pool.id;
+  els.formHeading.textContent = `Edit Pool: ${pool.name}`;
+  els.submitPoolBtn.textContent = 'Save Changes';
+  els.cancelEditBtn.classList.remove('hidden');
+  els.editNote.classList.remove('hidden');
+  els.shareBox.classList.add('hidden');
+
+  els.poolName.value = pool.name;
+  els.poolStart.value = pool.startLocal;
+  els.poolEnd.value = pool.endLocal;
+  els.poolTz.value = pool.timezone;
+
+  showFormErrors([]);
+  els.poolName.focus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function exitEditMode() {
+  editingPoolId = null;
+  els.formHeading.textContent = 'Create Pool';
+  els.submitPoolBtn.textContent = 'Create Pool';
+  els.cancelEditBtn.classList.add('hidden');
+  els.editNote.classList.add('hidden');
+  els.poolForm.reset();
+  populateTimezones(els.poolTz);
+  showFormErrors([]);
+}
+
+els.cancelEditBtn.addEventListener('click', exitEditMode);
+
+function renderPools(pools) {
+  poolsCache = pools;
+
+  if (!pools || pools.length === 0) {
+    els.poolsEmpty.classList.remove('hidden');
+    els.poolsTableWrap.classList.add('hidden');
+    els.poolsCards.innerHTML = '';
+    return;
+  }
+
+  els.poolsEmpty.classList.add('hidden');
+  els.poolsTableWrap.classList.remove('hidden');
+
+  const rowsHtml = [];
+  const cardsHtml = [];
+
+  for (const p of pools) {
+    const startsText = formatInZone(p.startsAt, p.timezone);
+    const endsText = formatInZone(p.endsAt, p.timezone);
+    const badge = statusBadgeHtml(p.status);
+    const idAttr = escapeHtml(p.id);
+
+    rowsHtml.push(`
+      <tr>
+        <td class="cell-name">${escapeHtml(p.name)}</td>
+        <td>${badge}</td>
+        <td>${escapeHtml(startsText)}</td>
+        <td>${escapeHtml(endsText)}</td>
+        <td>${escapeHtml(p.timezone)}</td>
+        <td>${p.totalPicked}</td>
+        <td>${p.completedCycles} (c${p.currentCycle})</td>
+        <td class="cell-actions">
+          <button type="button" class="btn-outline btn-xs" data-action="analytics" data-id="${idAttr}">View analytics</button>
+          <button type="button" class="btn-outline btn-xs" data-action="edit" data-id="${idAttr}">Edit</button>
+          <button type="button" class="btn-outline btn-xs" data-action="copy" data-id="${idAttr}">Copy link</button>
+        </td>
+      </tr>
+    `);
+
+    cardsHtml.push(`
+      <article class="pool-mobile-card">
+        <div class="pool-mobile-top">
+          <h3>${escapeHtml(p.name)}</h3>
+          ${badge}
+        </div>
+        <dl class="pool-mobile-meta">
+          <div><dt>Starts</dt><dd>${escapeHtml(startsText)}</dd></div>
+          <div><dt>Ends</dt><dd>${escapeHtml(endsText)}</dd></div>
+          <div><dt>Timezone</dt><dd>${escapeHtml(p.timezone)}</dd></div>
+          <div><dt>Picks</dt><dd>${p.totalPicked}</dd></div>
+          <div><dt>Cycles</dt><dd>${p.completedCycles} completed (current: ${p.currentCycle})</dd></div>
+        </dl>
+        <div class="pool-mobile-actions">
+          <button type="button" class="btn-saffron btn-sm" data-action="analytics" data-id="${idAttr}">View analytics</button>
+          <button type="button" class="btn-outline" data-action="edit" data-id="${idAttr}">Edit</button>
+          <button type="button" class="btn-outline" data-action="copy" data-id="${idAttr}">Copy link</button>
+        </div>
+      </article>
+    `);
+  }
+
+  els.poolsTbody.innerHTML = rowsHtml.join('');
+  els.poolsCards.innerHTML = cardsHtml.join('');
+}
+
+async function loadPools() {
+  try {
+    const data = await api.listPools();
+    renderPools(data.pools || []);
+  } catch (err) {
+    showToast(err.message || 'Failed to load pools', 'error');
+  }
+}
+
+function handlePoolActionClick(e) {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const id = btn.dataset.id;
+  const pool = poolsCache.find((p) => p.id === id);
+  if (!pool) return;
+
+  if (action === 'edit') {
+    enterEditMode(pool);
+  } else if (action === 'copy') {
+    copyText(pool.publicUrl);
+  } else if (action === 'analytics' && typeof openAnalytics === 'function') {
+    openAnalytics(pool);
+  }
+}
+
+els.poolsTbody.addEventListener('click', handlePoolActionClick);
+els.poolsCards.addEventListener('click', handlePoolActionClick);
+els.refreshPoolsBtn.addEventListener('click', loadPools);
+
+loadPools();
