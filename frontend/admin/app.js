@@ -680,7 +680,7 @@ function renderAnalytics(data) {
         (r) => `
         <tr>
           <td><strong>${escapeHtml(r.smk)}</strong></td>
-          <td>${r.number}</td>
+          <td>${escapeHtml(r.title || String(r.number))}</td>
           <td>${r.cycle}</td>
           <td>${escapeHtml(new Date(r.confirmedAt).toLocaleString())}</td>
         </tr>`

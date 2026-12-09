@@ -290,12 +290,16 @@ export async function handlePoolAnalytics(request, env, poolId) {
       percentComplete,
       pickedNumbers,
       remainingNumbers,
-      recent: recentItems.map((r) => ({
-        smk: r.smk,
-        number: Number(r.number),
-        cycle: Number(r.cycle),
-        confirmedAt: new Date(r.confirmedAt).toISOString(),
-      })),
+      recent: recentItems.map((r) => {
+        const num = Number(r.number);
+        return {
+          smk: r.smk,
+          number: num,
+          title: getTitle(num),
+          cycle: Number(r.cycle),
+          confirmedAt: new Date(r.confirmedAt).toISOString(),
+        };
+      }),
     };
   });
 
