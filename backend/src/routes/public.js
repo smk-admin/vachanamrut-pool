@@ -1,6 +1,9 @@
 import { withClient, withTransaction } from '../db.js';
-import { conflict, json, notFound } from '../lib/http.js';
-import { getPoolWindowStatus, pickNumber } from '../lib/pool.js';
+import { badRequest, conflict, json, notFound } from '../lib/http.js';
+import { confirmAssignment, getPoolWindowStatus, pickNumber } from '../lib/pool.js';
+import { normalizeSmk } from '../lib/validate.js';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function handleGetPool(request, env, slug) {
   const result = await withClient(env, async (client) => {
@@ -71,6 +74,52 @@ export async function handlePickNumber(request, env, slug) {
   return json(outcome.data);
 }
 
-export async function handleConfirmAssignment() {
-  return notFound();
+export async function handleConfirmAssignment(request, env, slug) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return badRequest('Invalid JSON body', 'INVALID_JSON');
+  }
+
+  const token = typeof body?.token === 'string' ? body.token.trim() : '';
+  if (!UUID_RE.test(token)) {
+    return badRequest('Invalid reservation token', 'INVALID_TOKEN');
+  }
+
+  const smk = normalizeSmk(body?.smk);
+  if (!smk) {
+    return badRequest('SMK-ID must be 6 alphanumeric characters', 'INVALID_SMK');
+  }
+
+  const outcome = await withTransaction(env, async (client) => {
+    const { rows } = await client.query(
+      `SELECT id FROM pools WHERE slug = $1`,
+      [slug]
+    );
+    if (rows.length === 0) {
+      return { ok: false, code: 'POOL_NOT_FOUND' };
+    }
+    return confirmAssignment(client, rows[0].id, token, smk);
+  });
+
+  if (!outcome.ok) {
+    if (outcome.code === 'POOL_NOT_FOUND') return notFound();
+    if (outcome.code === 'POOL_NOT_STARTED') {
+      return conflict('Pool has not started yet', 'POOL_NOT_STARTED', {
+        startsAt: outcome.startsAt ? new Date(outcome.startsAt).toISOString() : undefined,
+      });
+    }
+    if (outcome.code === 'POOL_ENDED') {
+      return conflict('Pool has ended', 'POOL_ENDED', {
+        endsAt: outcome.endsAt ? new Date(outcome.endsAt).toISOString() : undefined,
+      });
+    }
+    if (outcome.code === 'RESERVATION_EXPIRED') {
+      return conflict('Reservation expired; please pick again', 'RESERVATION_EXPIRED');
+    }
+    return badRequest('Could not confirm assignment', outcome.code);
+  }
+
+  return json({ number: outcome.number, smk: outcome.smk });
 }
