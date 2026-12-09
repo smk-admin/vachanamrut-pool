@@ -132,3 +132,13 @@ export async function confirmAssignment(client, poolId, token, smk) {
 
   return { ok: false, code: 'RESERVATION_EXPIRED' };
 }
+
+export function getPoolWindowStatus(pool, now) {
+  const nowMs = new Date(now).getTime();
+  const startMs = new Date(pool.starts_at ?? pool.startsAt).getTime();
+  const endMs = new Date(pool.ends_at ?? pool.endsAt).getTime();
+
+  if (nowMs < startMs) return 'upcoming';
+  if (nowMs >= endMs) return 'ended';
+  return 'active';
+}
