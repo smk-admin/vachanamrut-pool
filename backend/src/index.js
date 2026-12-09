@@ -1,5 +1,11 @@
 import crypto from 'node:crypto';
-import { notFound, securityHeaders, serverError } from './lib/http.js';
+import {
+  badRequest,
+  notFound,
+  securityHeaders,
+  serverError,
+  tooManyRequests,
+} from './lib/http.js';
 import {
   handleConfirmAssignment,
   handleGetPool,
@@ -11,6 +17,41 @@ import {
   handlePoolAnalytics,
   handleUpdatePool,
 } from './routes/admin.js';
+
+const MAX_BODY_BYTES = 2048;
+const PICK_LIMIT_PER_MIN = 30;
+const pickRateMap = new Map();
+
+function isRateLimited(request) {
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (!ip || ip === '127.0.0.1' || ip === '::1') {
+    return false;
+  }
+  const now = Date.now();
+  const windowMs = 60_000;
+  let entry = pickRateMap.get(ip);
+  if (!entry || now - entry.windowStart >= windowMs) {
+    entry = { windowStart: now, count: 0 };
+    pickRateMap.set(ip, entry);
+  }
+  entry.count += 1;
+  if (pickRateMap.size > 10_000) {
+    for (const [k, v] of pickRateMap) {
+      if (now - v.windowStart >= windowMs) pickRateMap.delete(k);
+    }
+  }
+  return entry.count > PICK_LIMIT_PER_MIN;
+}
+
+async function exceedsBodyLimit(request) {
+  const contentLength = request.headers.get('Content-Length');
+  if (contentLength && Number(contentLength) > MAX_BODY_BYTES) {
+    return true;
+  }
+  const clone = request.clone();
+  const buf = await clone.arrayBuffer();
+  return buf.byteLength > MAX_BODY_BYTES;
+}
 
 function constantTimeSecretMatch(candidate, expected) {
   if (typeof candidate !== 'string' || typeof expected !== 'string' || !expected) {
@@ -39,6 +80,10 @@ export default {
       const url = new URL(request.url);
       const { pathname } = url;
       const method = request.method.toUpperCase();
+
+      if ((method === 'POST' || method === 'PUT') && (await exceedsBodyLimit(request))) {
+        return badRequest('Request body exceeds 2 KB limit', 'PAYLOAD_TOO_LARGE');
+      }
 
       // Static assets: /assets/user/*, /assets/admin/*, /assets/shared/*
       if (method === 'GET' && pathname.startsWith('/assets/')) {
@@ -70,6 +115,9 @@ export default {
           return await handleGetPool(request, env, slug);
         }
         if (action === 'pick' && method === 'POST') {
+          if (isRateLimited(request)) {
+            return tooManyRequests('Too many pick requests; please wait a minute');
+          }
           return await handlePickNumber(request, env, slug);
         }
         if (action === 'confirm' && method === 'POST') {
