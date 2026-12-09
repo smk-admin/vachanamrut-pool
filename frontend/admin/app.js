@@ -128,6 +128,9 @@ let endManuallyEdited = false;
 let poolsCache = [];
 let activeAnalyticsPoolId = null;
 let analyticsPollTimer = null;
+let poolsPollTimer = null;
+let isLoadingPools = false;
+let isRefreshingAnalytics = false;
 
 function addHoursToLocalDateTime(localStr, hours) {
   const m = localStr.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
@@ -485,13 +488,28 @@ function renderPools(pools) {
   els.poolsCards.innerHTML = cardsHtml.join('');
 }
 
-async function loadPools() {
+async function loadPools({ silent = false } = {}) {
+  if (isLoadingPools) return;
+  isLoadingPools = true;
   try {
     const data = await api.listPools();
     renderPools(data.pools || []);
   } catch (err) {
-    showToast(err.message || 'Failed to load pools', 'error');
+    if (!silent) {
+      showToast(err.message || 'Failed to load pools', 'error');
+    }
+  } finally {
+    isLoadingPools = false;
   }
+}
+
+function startPoolsPolling() {
+  if (poolsPollTimer) clearInterval(poolsPollTimer);
+  poolsPollTimer = setInterval(() => {
+    if (!activeAnalyticsPoolId && !document.hidden) {
+      loadPools({ silent: true });
+    }
+  }, 3000);
 }
 
 async function handlePoolActionClick(e) {
@@ -544,6 +562,7 @@ els.poolsCards.addEventListener('click', handlePoolActionClick);
 els.refreshPoolsBtn.addEventListener('click', loadPools);
 
 loadPools();
+startPoolsPolling();
 
 async function openAnalytics(pool) {
   activeAnalyticsPoolId = pool.id;
@@ -555,9 +574,9 @@ async function openAnalytics(pool) {
   }
   analyticsPollTimer = setInterval(() => {
     if (activeAnalyticsPoolId && !document.hidden) {
-      refreshAnalytics();
+      refreshAnalytics({ silent: true });
     }
-  }, 5000);
+  }, 1500);
   await refreshAnalytics();
 }
 
@@ -568,15 +587,21 @@ function closeAnalytics() {
   }
   els.analyticsModal.classList.add('hidden');
   activeAnalyticsPoolId = null;
+  loadPools({ silent: true });
 }
 
-async function refreshAnalytics() {
-  if (!activeAnalyticsPoolId) return;
+async function refreshAnalytics({ silent = false } = {}) {
+  if (!activeAnalyticsPoolId || isRefreshingAnalytics) return;
+  isRefreshingAnalytics = true;
   try {
     const data = await api.analytics(activeAnalyticsPoolId);
     renderAnalytics(data);
   } catch (err) {
-    showToast(err.message || 'Failed to load analytics', 'error');
+    if (!silent) {
+      showToast(err.message || 'Failed to load analytics', 'error');
+    }
+  } finally {
+    isRefreshingAnalytics = false;
   }
 }
 
