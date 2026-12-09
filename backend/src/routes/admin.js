@@ -1,5 +1,5 @@
 import { customAlphabet } from 'nanoid';
-import { TOTAL } from '../data.js';
+import { getTitle, TOTAL } from '../data.js';
 import { withClient, withTransaction } from '../db.js';
 import { badRequest, json, notFound } from '../lib/http.js';
 import { getPoolWindowStatus } from '../lib/pool.js';
@@ -177,6 +177,107 @@ export async function handleUpdatePool(request, env, poolId) {
   });
 }
 
-export async function handlePoolAnalytics() {
-  return notFound();
+export async function handlePoolAnalytics(request, env, poolId) {
+  const analytics = await withClient(env, async (client) => {
+    const { rows: poolRows } = await client.query(
+      `SELECT id, name, slug, timezone, starts_at, ends_at, now() AS db_now
+       FROM pools
+       WHERE id = $1`,
+      [poolId]
+    );
+    if (poolRows.length === 0) return null;
+    const pool = poolRows[0];
+
+    const { rows: summaryRows } = await client.query(
+      `SELECT
+         COUNT(*) FILTER (WHERE status = 'confirmed')::int AS total_picked,
+         COUNT(*) FILTER (
+           WHERE status = 'reserved'
+             AND reserved_at >= now() - interval '10 minutes'
+         )::int AS reserved_pending,
+         COALESCE(MAX(cycle), 1)::int AS current_cycle
+       FROM assignments
+       WHERE pool_id = $1
+         AND (status = 'confirmed' OR reserved_at >= now() - interval '10 minutes')`,
+      [poolId]
+    );
+
+    const summary = summaryRows[0];
+    const currentCycle = summary.current_cycle;
+
+    const { rows: compRows } = await client.query(
+      `SELECT COUNT(*)::int AS completed_cycles
+       FROM (
+         SELECT cycle
+         FROM assignments
+         WHERE pool_id = $1
+           AND (status = 'confirmed' OR reserved_at >= now() - interval '10 minutes')
+         GROUP BY cycle
+         HAVING COUNT(*) >= $2
+       ) c`,
+      [poolId, TOTAL]
+    );
+
+    const { rows: cycleNumRows } = await client.query(
+      `SELECT number, status
+       FROM assignments
+       WHERE pool_id = $1
+         AND cycle = $2
+         AND (status = 'confirmed' OR reserved_at >= now() - interval '10 minutes')
+       ORDER BY number ASC`,
+      [poolId, currentCycle]
+    );
+
+    const pickedSet = new Set(cycleNumRows.map((r) => Number(r.number)));
+    const pickedNumbers = [];
+    const remainingNumbers = [];
+
+    for (let n = 1; n <= TOTAL; n++) {
+      const entry = { number: n, title: getTitle(n) };
+      if (pickedSet.has(n)) {
+        pickedNumbers.push(entry);
+      } else {
+        remainingNumbers.push(entry);
+      }
+    }
+
+    const currentCycleCount = pickedNumbers.length;
+    const percentComplete = Math.round((currentCycleCount / TOTAL) * 1000) / 10;
+
+    const { rows: recentRows } = await client.query(
+      `SELECT smk_id, number, cycle, confirmed_at
+       FROM assignments
+       WHERE pool_id = $1 AND status = 'confirmed'
+       ORDER BY confirmed_at DESC
+       LIMIT 20`,
+      [poolId]
+    );
+
+    return {
+      pool: {
+        id: pool.id,
+        name: pool.name,
+        slug: pool.slug,
+        status: getPoolWindowStatus(pool, pool.db_now),
+      },
+      totalPicked: summary.total_picked,
+      reservedPending: summary.reserved_pending,
+      currentCycle,
+      completedCycles: compRows[0].completed_cycles,
+      currentCycleCount,
+      totalInCycle: TOTAL,
+      percentComplete,
+      pickedNumbers,
+      remainingNumbers,
+      recent: recentRows.map((r) => ({
+        smk: r.smk_id,
+        number: Number(r.number),
+        cycle: Number(r.cycle),
+        confirmedAt: new Date(r.confirmed_at).toISOString(),
+      })),
+    };
+  });
+
+  if (!analytics) return notFound();
+  return json(analytics);
 }
