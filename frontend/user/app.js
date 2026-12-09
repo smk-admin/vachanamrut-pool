@@ -137,9 +137,86 @@ async function init() {
 
     hideBanner();
     els.pickBtn.disabled = false;
+
+    const saved = STORAGE_KEY ? sessionStorage.getItem(STORAGE_KEY) : null;
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.token && parsed.number) {
+          showPickedState(parsed);
+        }
+      } catch {
+        sessionStorage.removeItem(STORAGE_KEY);
+      }
+    }
   } catch {
     showBanner(STRINGS.errors.network, 'error');
   }
 }
+
+function showPickedState(pick) {
+  currentPick = pick;
+  els.pickStage.classList.add('hidden');
+  els.pickedNumber.textContent = toGujaratiNumber(pick.number);
+  els.resultCard.classList.remove('hidden');
+  els.smkForm.classList.remove('hidden');
+  els.smkInput.focus();
+}
+
+function mapApiError(data, status) {
+  if (status === 429 || data?.code === 'RATE_LIMITED') {
+    return { message: STRINGS.errors.rateLimited, retryable: true };
+  }
+  if (data?.code === 'POOL_NOT_STARTED') {
+    const startText = data.startsAt
+      ? formatPoolDate(data.startsAt, poolMeta?.timezone)
+      : '';
+    return {
+      message: STRINGS.errors.notStarted.replace('{start}', startText),
+      retryable: false,
+    };
+  }
+  if (data?.code === 'POOL_ENDED') {
+    return { message: STRINGS.errors.ended, retryable: false };
+  }
+  if (data?.code === 'INVALID_SMK') {
+    return { message: STRINGS.errors.invalidSmk, retryable: true };
+  }
+  if (data?.code === 'RESERVATION_EXPIRED') {
+    return { message: STRINGS.errors.expired, retryable: true };
+  }
+  return { message: STRINGS.errors.generic, retryable: true };
+}
+
+els.pickBtn.addEventListener('click', async () => {
+  hideBanner();
+  setButtonLoading(els.pickBtn, true);
+
+  try {
+    const res = await fetch(`/api/p/${encodeURIComponent(slug)}/pick`, {
+      method: 'POST',
+      cache: 'no-store',
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      const mapped = mapApiError(data, res.status);
+      showBanner(mapped.message, mapped.retryable ? 'error' : 'warn');
+      setButtonLoading(els.pickBtn, false);
+      if (!mapped.retryable) {
+        els.pickBtn.disabled = true;
+      }
+      return;
+    }
+
+    if (STORAGE_KEY) {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+    showPickedState(data);
+  } catch {
+    showBanner(STRINGS.errors.network, 'error');
+    setButtonLoading(els.pickBtn, false);
+  }
+});
 
 init();
