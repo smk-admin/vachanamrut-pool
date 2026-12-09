@@ -240,6 +240,14 @@ body {
   color: var(--kesari-deep);
 }
 
+.pick-another-btn {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 1.1rem;
+  font-family: var(--font-gu-body);
+  font-size: 1.05rem;
+}
+
 .spinner {
   width: 1.1em;
   height: 1.1em;

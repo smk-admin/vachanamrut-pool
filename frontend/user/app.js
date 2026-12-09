@@ -9,6 +9,7 @@ export const STRINGS = {
   smkLabel: 'આપનો SMK-ID દાખલ કરો',
   smkHint: 'આપનો SMK-ID લખો',
   acceptButton: 'સ્વીકારો',
+  pickAnotherButton: 'બીજું વચનામૃત મેળવો',
   successGreeting: 'જય સ્વામિનારાયણ!',
   successLine2Prefix: 'આપનું વચનામૃત',
   successLine3: 'નોંધાઈ ગયું છે. કૃપા કરીને વાંચો.',
@@ -68,6 +69,7 @@ const els = {
   acceptBtn: document.getElementById('accept-btn'),
   successCard: document.getElementById('success-card'),
   successMessage: document.getElementById('success-message'),
+  pickAnotherBtn: document.getElementById('pick-another-btn'),
 };
 
 let poolMeta = null;
@@ -98,6 +100,7 @@ function populateStaticText() {
   els.smkLabel.textContent = STRINGS.smkLabel;
   els.smkHint.textContent = STRINGS.smkHint;
   els.acceptBtn.querySelector('.btn-label').textContent = STRINGS.acceptButton;
+  els.pickAnotherBtn.textContent = STRINGS.pickAnotherButton;
 }
 
 async function init() {
@@ -155,6 +158,28 @@ async function init() {
   } catch {
     showBanner(STRINGS.errors.network, 'error');
   }
+}
+
+function resetToPickStage() {
+  if (STORAGE_KEY) {
+    sessionStorage.removeItem(STORAGE_KEY);
+  }
+  currentPick = null;
+  els.resultCard.classList.add('hidden');
+  els.smkForm.classList.add('hidden');
+  els.smkInput.value = '';
+  els.formError.textContent = '';
+  els.formError.classList.add('hidden');
+  setButtonLoading(els.acceptBtn, false);
+  els.acceptBtn.disabled = true;
+
+  els.successCard.classList.add('hidden');
+  els.successMessage.innerHTML = '';
+
+  hideBanner();
+  setButtonLoading(els.pickBtn, false);
+  els.pickStage.classList.remove('hidden');
+  els.pickBtn.focus();
 }
 
 function showPickedState(pick) {
@@ -260,12 +285,7 @@ els.smkForm.addEventListener('submit', async (e) => {
 
     if (!res.ok) {
       if (data?.code === 'RESERVATION_EXPIRED') {
-        if (STORAGE_KEY) sessionStorage.removeItem(STORAGE_KEY);
-        currentPick = null;
-        els.resultCard.classList.add('hidden');
-        els.smkForm.classList.add('hidden');
-        els.pickStage.classList.remove('hidden');
-        setButtonLoading(els.pickBtn, false);
+        resetToPickStage();
         showBanner(STRINGS.errors.expired, 'error');
         return;
       }
@@ -282,6 +302,9 @@ els.smkForm.addEventListener('submit', async (e) => {
     currentPick = null;
     els.resultCard.classList.add('hidden');
     els.smkForm.classList.add('hidden');
+    els.smkInput.value = '';
+    setButtonLoading(els.acceptBtn, false);
+    els.acceptBtn.disabled = true;
     hideBanner();
 
     const titleText = data.title || toGujaratiNumber(data.number);
@@ -311,6 +334,10 @@ els.smkForm.addEventListener('submit', async (e) => {
     els.formError.classList.remove('hidden');
     setButtonLoading(els.acceptBtn, false);
   }
+});
+
+els.pickAnotherBtn.addEventListener('click', () => {
+  resetToPickStage();
 });
 
 init();
