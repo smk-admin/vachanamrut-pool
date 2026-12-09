@@ -220,10 +220,24 @@ body {
 
 .success-message {
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
   font-size: 1.12rem;
   font-weight: 700;
   color: var(--maroon);
-  line-height: 1.55;
+  line-height: 1.5;
+}
+
+.success-line {
+  display: block;
+}
+
+.success-title {
+  display: block;
+  font-family: var(--font-gu-heading);
+  font-size: 1.35rem;
+  color: var(--kesari-deep);
 }
 
 .spinner {
