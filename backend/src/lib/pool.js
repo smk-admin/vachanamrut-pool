@@ -66,3 +66,69 @@ export async function pickNumber(client, pool) {
 
   return { number, cycle, token };
 }
+
+export async function confirmAssignment(client, poolId, token, smk) {
+  const { rows: poolRows } = await client.query(
+    `SELECT id, starts_at, ends_at, now() AS db_now
+     FROM pools
+     WHERE id = $1`,
+    [poolId]
+  );
+
+  if (poolRows.length === 0) {
+    return { ok: false, code: 'POOL_NOT_FOUND' };
+  }
+
+  const pool = poolRows[0];
+  const nowMs = new Date(pool.db_now).getTime();
+  const startMs = new Date(pool.starts_at).getTime();
+  const endMs = new Date(pool.ends_at).getTime();
+
+  if (nowMs < startMs) {
+    return { ok: false, code: 'POOL_NOT_STARTED', startsAt: pool.starts_at };
+  }
+  if (nowMs >= endMs) {
+    return { ok: false, code: 'POOL_ENDED', endsAt: pool.ends_at };
+  }
+
+  const { rows: updated } = await client.query(
+    `UPDATE assignments
+     SET status = 'confirmed',
+         smk_id = $3,
+         confirmed_at = now()
+     WHERE pool_id = $1
+       AND reservation_token = $2
+       AND status = 'reserved'
+       AND reserved_at >= now() - interval '10 minutes'
+     RETURNING number, cycle, smk_id`,
+    [poolId, token, smk]
+  );
+
+  if (updated.length > 0) {
+    return {
+      ok: true,
+      number: Number(updated[0].number),
+      cycle: Number(updated[0].cycle),
+      smk: updated[0].smk_id,
+    };
+  }
+
+  // Check if already confirmed (idempotent) or expired/missing.
+  const { rows: existing } = await client.query(
+    `SELECT number, cycle, status, smk_id
+     FROM assignments
+     WHERE pool_id = $1 AND reservation_token = $2`,
+    [poolId, token]
+  );
+
+  if (existing.length > 0 && existing[0].status === 'confirmed') {
+    return {
+      ok: true,
+      number: Number(existing[0].number),
+      cycle: Number(existing[0].cycle),
+      smk: existing[0].smk_id,
+    };
+  }
+
+  return { ok: false, code: 'RESERVATION_EXPIRED' };
+}
