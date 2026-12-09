@@ -43,6 +43,10 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify(payload),
     }),
+  archivePool: (id) =>
+    requestJson(`/pools/${encodeURIComponent(id)}/archive`, {
+      method: 'POST',
+    }),
   analytics: (id) => requestJson(`/pools/${encodeURIComponent(id)}/analytics`),
 };
 
@@ -118,6 +122,7 @@ let editingPoolId = null;
 let endManuallyEdited = false;
 let poolsCache = [];
 let activeAnalyticsPoolId = null;
+let analyticsPollTimer = null;
 
 function addHoursToLocalDateTime(localStr, hours) {
   const m = localStr.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
@@ -421,6 +426,11 @@ function renderPools(pools) {
     const badge = statusBadgeHtml(p.status);
     const idAttr = escapeHtml(p.id);
 
+    const archiveAttrs =
+      p.status === 'ended'
+        ? ''
+        : ' disabled title="Only closed (ended) pools can be archived"';
+
     rowsHtml.push(`
       <tr>
         <td class="cell-name">${escapeHtml(p.name)}</td>
@@ -434,6 +444,7 @@ function renderPools(pools) {
           <button type="button" class="btn-outline btn-xs" data-action="analytics" data-id="${idAttr}">View analytics</button>
           <button type="button" class="btn-outline btn-xs" data-action="edit" data-id="${idAttr}">Edit</button>
           <button type="button" class="btn-outline btn-xs" data-action="copy" data-id="${idAttr}">Copy link</button>
+          <button type="button" class="btn-outline btn-xs" data-action="archive" data-id="${idAttr}"${archiveAttrs}>Archive</button>
         </td>
       </tr>
     `);
@@ -455,6 +466,7 @@ function renderPools(pools) {
           <button type="button" class="btn-saffron btn-sm" data-action="analytics" data-id="${idAttr}">View analytics</button>
           <button type="button" class="btn-outline" data-action="edit" data-id="${idAttr}">Edit</button>
           <button type="button" class="btn-outline" data-action="copy" data-id="${idAttr}">Copy link</button>
+          <button type="button" class="btn-outline" data-action="archive" data-id="${idAttr}"${archiveAttrs}>Archive</button>
         </div>
       </article>
     `);
@@ -473,9 +485,9 @@ async function loadPools() {
   }
 }
 
-function handlePoolActionClick(e) {
+async function handlePoolActionClick(e) {
   const btn = e.target.closest('button[data-action]');
-  if (!btn) return;
+  if (!btn || btn.disabled) return;
   const action = btn.dataset.action;
   const id = btn.dataset.id;
   const pool = poolsCache.find((p) => p.id === id);
@@ -485,6 +497,20 @@ function handlePoolActionClick(e) {
     enterEditMode(pool);
   } else if (action === 'copy') {
     copyText(pool.publicUrl);
+  } else if (action === 'archive') {
+    if (pool.status !== 'ended') {
+      showToast('Only closed (ended) pools can be archived', 'error');
+      return;
+    }
+    btn.disabled = true;
+    try {
+      await api.archivePool(pool.id);
+      showToast(`Archived "${pool.name}"`, 'success');
+      await loadPools();
+    } catch (err) {
+      showToast(err.message || 'Failed to archive pool', 'error');
+      btn.disabled = false;
+    }
   } else if (action === 'analytics' && typeof openAnalytics === 'function') {
     openAnalytics(pool);
   }
@@ -501,10 +527,22 @@ async function openAnalytics(pool) {
   els.modalTitle.textContent = `Analytics: ${pool.name}`;
   els.modalSubtitle.textContent = `Status: ${pool.status.toUpperCase()} • ${pool.timezone}`;
   els.analyticsModal.classList.remove('hidden');
+  if (analyticsPollTimer) {
+    clearInterval(analyticsPollTimer);
+  }
+  analyticsPollTimer = setInterval(() => {
+    if (activeAnalyticsPoolId && !document.hidden) {
+      refreshAnalytics();
+    }
+  }, 5000);
   await refreshAnalytics();
 }
 
 function closeAnalytics() {
+  if (analyticsPollTimer) {
+    clearInterval(analyticsPollTimer);
+    analyticsPollTimer = null;
+  }
   els.analyticsModal.classList.add('hidden');
   activeAnalyticsPoolId = null;
 }

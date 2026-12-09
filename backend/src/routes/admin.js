@@ -1,7 +1,7 @@
 import { customAlphabet } from 'nanoid';
 import { getTitle, TOTAL } from '../data.js';
 import { withClient, withTransaction } from '../db.js';
-import { badRequest, json, notFound } from '../lib/http.js';
+import { badRequest, conflict, json, notFound } from '../lib/http.js';
 import { getPoolWindowStatus } from '../lib/pool.js';
 import { utcToZonedLocal } from '../lib/time.js';
 import { validatePoolInput } from '../lib/validate.js';
@@ -102,6 +102,7 @@ export async function handleListPools(request, env) {
            HAVING COUNT(*) >= $1
          ) c
        ) comp ON true
+       WHERE p.archived_at IS NULL
        ORDER BY p.created_at DESC`,
       [TOTAL]
     );
@@ -280,4 +281,45 @@ export async function handlePoolAnalytics(request, env, poolId) {
 
   if (!analytics) return notFound();
   return json(analytics);
+}
+
+export async function handleArchivePool(request, env, poolId) {
+  const outcome = await withTransaction(env, async (client) => {
+    const { rows } = await client.query(
+      `SELECT id, starts_at, ends_at, archived_at, now() AS db_now
+       FROM pools
+       WHERE id = $1`,
+      [poolId]
+    );
+    if (rows.length === 0) return { kind: 'not_found' };
+
+    const pool = rows[0];
+    const status = getPoolWindowStatus(pool, pool.db_now);
+    if (status !== 'ended') {
+      return { kind: 'not_ended', status };
+    }
+
+    const { rows: updated } = await client.query(
+      `UPDATE pools
+       SET archived_at = COALESCE(archived_at, now()),
+           updated_at = now()
+       WHERE id = $1
+       RETURNING id, archived_at`,
+      [poolId]
+    );
+
+    return {
+      kind: 'ok',
+      id: updated[0].id,
+      archivedAt: new Date(updated[0].archived_at).toISOString(),
+    };
+  });
+
+  if (outcome.kind === 'not_found') return notFound();
+  if (outcome.kind === 'not_ended') {
+    return conflict('Only closed (ended) pools can be archived', 'POOL_NOT_ENDED', {
+      status: outcome.status,
+    });
+  }
+  return json({ id: outcome.id, archivedAt: outcome.archivedAt });
 }
