@@ -26,3 +26,7 @@ CREATE TABLE IF NOT EXISTS <schema>.assignments (
   CONSTRAINT assignments_smk_format CHECK (smk_id IS NULL OR smk_id ~ '^[A-Z0-9]{6}$'),
   CONSTRAINT assignments_confirmed_has_smk CHECK (status <> 'confirmed' OR smk_id IS NOT NULL)
 );
+
+CREATE INDEX IF NOT EXISTS assignments_pool_cycle_idx ON <schema>.assignments (pool_id, cycle);
+CREATE INDEX IF NOT EXISTS assignments_pool_smk_idx ON <schema>.assignments (pool_id, smk_id);
+CREATE INDEX IF NOT EXISTS pools_window_idx ON <schema>.pools (starts_at, ends_at);
