@@ -7,10 +7,10 @@ import { normalizeSmk } from '../lib/validate.js';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function handleGetPool(request, env, slug) {
-  const result = await withClient(env, async (client) => {
+  const result = await withClient(env, async (client, schema) => {
     const { rows } = await client.query(
       `SELECT name, timezone, starts_at, ends_at, ended_early, now() AS db_now
-       FROM pools
+       FROM ${schema}.pools
        WHERE slug = $1`,
       [slug]
     );
@@ -30,10 +30,10 @@ export async function handleGetPool(request, env, slug) {
 }
 
 export async function handlePickNumber(request, env, slug) {
-  const outcome = await withTransaction(env, async (client) => {
+  const outcome = await withTransaction(env, async (client, schema) => {
     const { rows } = await client.query(
       `SELECT id, starts_at, ends_at, ended_early, now() AS db_now
-       FROM pools
+       FROM ${schema}.pools
        WHERE slug = $1`,
       [slug]
     );
@@ -56,7 +56,7 @@ export async function handlePickNumber(request, env, slug) {
       };
     }
 
-    const picked = await pickNumber(client, pool);
+    const picked = await pickNumber(client, pool, schema);
     return {
       kind: 'ok',
       data: {
@@ -99,15 +99,15 @@ export async function handleConfirmAssignment(request, env, slug) {
     return badRequest('SMK-ID is required (1 to 32 characters)', 'INVALID_SMK');
   }
 
-  const outcome = await withTransaction(env, async (client) => {
+  const outcome = await withTransaction(env, async (client, schema) => {
     const { rows } = await client.query(
-      `SELECT id FROM pools WHERE slug = $1`,
+      `SELECT id FROM ${schema}.pools WHERE slug = $1`,
       [slug]
     );
     if (rows.length === 0) {
       return { ok: false, code: 'POOL_NOT_FOUND' };
     }
-    return confirmAssignment(client, rows[0].id, token, smk);
+    return confirmAssignment(client, rows[0].id, token, smk, schema);
   });
 
   if (!outcome.ok) {

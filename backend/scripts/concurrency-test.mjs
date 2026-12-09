@@ -156,9 +156,9 @@ try {
 
   // 7. Test expired reservation (set reserved_at back 11 minutes via SQL)
   const expToken = cycle2Picks[0].data.token;
-  await withClient(DB_ENV, (client) =>
+  await withClient(DB_ENV, (client, schema) =>
     client.query(
-      `UPDATE assignments SET reserved_at = now() - interval '11 minutes' WHERE reservation_token = $1`,
+      `UPDATE ${schema}.assignments SET reserved_at = now() - interval '11 minutes' WHERE reservation_token = $1`,
       [expToken]
     )
   );
@@ -223,8 +223,8 @@ try {
   console.log('ALL CONCURRENCY AND EDGE-CASE TESTS PASSED');
 } finally {
   if (createdPoolIds.length > 0) {
-    await withClient(DB_ENV, (client) =>
-      client.query('DELETE FROM pools WHERE id = ANY($1::uuid[])', [createdPoolIds])
+    await withClient(DB_ENV, (client, schema) =>
+      client.query(`DELETE FROM ${schema}.pools WHERE id = ANY($1::uuid[])`, [createdPoolIds])
     );
   }
 }

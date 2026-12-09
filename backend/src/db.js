@@ -61,10 +61,7 @@ export async function withTransaction(env, fn) {
   try {
     await client.query('BEGIN');
     try {
-      // Pin search_path per-transaction so Hyperdrive / Supavisor transaction pooling
-      // routes all statements to the same backend connection without leaking session state.
-      await client.query(`SET LOCAL search_path TO ${schema}, public`);
-      const result = await fn(client);
+      const result = await fn(client, schema);
       await client.query('COMMIT');
       return result;
     } catch (err) {
@@ -77,5 +74,16 @@ export async function withTransaction(env, fn) {
 }
 
 export async function withClient(env, fn) {
-  return withTransaction(env, fn);
+  const connectionString = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error('Missing database connection string');
+  }
+
+  const schema = getSchema(env);
+  const client = await connectClient(connectionString);
+  try {
+    return await fn(client, schema);
+  } finally {
+    await client.end().catch(() => {});
+  }
 }

@@ -36,6 +36,9 @@ NODE_ENV = "production"
 binding = "HYPERDRIVE"
 id = "8ef473f2d64d49daa6711a9e9409d008"
 
+[env.prod.placement]
+mode = "smart"
+
 # ==============================================================================
 # SECRETS MANAGEMENT:
 # Synced automatically by `npm run deploy:prod` or `npm run secrets:prod`

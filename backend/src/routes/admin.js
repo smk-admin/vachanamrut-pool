@@ -24,12 +24,12 @@ export async function handleCreatePool(request, env) {
   const { name, timezone, startsAt, endsAt } = parsed.value;
   const origin = new URL(request.url).origin;
 
-  const created = await withTransaction(env, async (client) => {
+  const created = await withTransaction(env, async (client, schema) => {
     for (let attempt = 0; attempt < 5; attempt++) {
       const slug = generateSlug();
       try {
         const { rows } = await client.query(
-          `INSERT INTO pools (name, slug, timezone, starts_at, ends_at)
+          `INSERT INTO ${schema}.pools (name, slug, timezone, starts_at, ends_at)
            VALUES ($1, $2, $3, $4, $5)
            RETURNING id, name, slug, timezone, starts_at, ends_at, ended_early, created_at, updated_at, now() AS db_now`,
           [name, slug, timezone, startsAt, endsAt]
@@ -68,7 +68,7 @@ export async function handleCreatePool(request, env) {
 export async function handleListPools(request, env) {
   const origin = new URL(request.url).origin;
 
-  const pools = await withClient(env, async (client) => {
+  const pools = await withClient(env, async (client, schema) => {
     const { rows } = await client.query(
       `SELECT
          p.id,
@@ -84,19 +84,19 @@ export async function handleListPools(request, env) {
          COALESCE(stats.total_picked, 0)::int AS total_picked,
          COALESCE(stats.current_cycle, 1)::int AS current_cycle,
          COALESCE(comp.completed_cycles, 0)::int AS completed_cycles
-       FROM pools p
+       FROM ${schema}.pools p
        LEFT JOIN LATERAL (
          SELECT
            COUNT(*) FILTER (WHERE status = 'confirmed') AS total_picked,
            MAX(cycle) AS current_cycle
-         FROM assignments a
+         FROM ${schema}.assignments a
          WHERE a.pool_id = p.id
        ) stats ON true
        LEFT JOIN LATERAL (
          SELECT COUNT(*) AS completed_cycles
          FROM (
            SELECT cycle
-           FROM assignments a
+           FROM ${schema}.assignments a
            WHERE a.pool_id = p.id
              AND (a.status = 'confirmed' OR a.reserved_at >= now() - interval '10 minutes')
            GROUP BY cycle
@@ -146,9 +146,9 @@ export async function handleUpdatePool(request, env, poolId) {
   const { name, timezone, startsAt, endsAt } = parsed.value;
   const origin = new URL(request.url).origin;
 
-  const updated = await withTransaction(env, async (client) => {
+  const updated = await withTransaction(env, async (client, schema) => {
     const { rows } = await client.query(
-      `UPDATE pools
+      `UPDATE ${schema}.pools
        SET name = $2,
            timezone = $3,
            starts_at = $4,
@@ -181,57 +181,83 @@ export async function handleUpdatePool(request, env, poolId) {
 }
 
 export async function handlePoolAnalytics(request, env, poolId) {
-  const analytics = await withClient(env, async (client) => {
-    const { rows: poolRows } = await client.query(
-      `SELECT id, name, slug, timezone, starts_at, ends_at, ended_early, now() AS db_now
-       FROM pools
-       WHERE id = $1`,
-      [poolId]
-    );
-    if (poolRows.length === 0) return null;
-    const pool = poolRows[0];
-
-    const { rows: summaryRows } = await client.query(
-      `SELECT
-         COUNT(*) FILTER (WHERE status = 'confirmed')::int AS total_picked,
-         COUNT(*) FILTER (
-           WHERE status = 'reserved'
-             AND reserved_at >= now() - interval '10 minutes'
-         )::int AS reserved_pending,
-         COALESCE(MAX(cycle), 1)::int AS current_cycle
-       FROM assignments
-       WHERE pool_id = $1
-         AND (status = 'confirmed' OR reserved_at >= now() - interval '10 minutes')`,
-      [poolId]
-    );
-
-    const summary = summaryRows[0];
-    const currentCycle = summary.current_cycle;
-
-    const { rows: compRows } = await client.query(
-      `SELECT COUNT(*)::int AS completed_cycles
-       FROM (
-         SELECT cycle
-         FROM assignments
+  const analytics = await withClient(env, async (client, schema) => {
+    const { rows } = await client.query(
+      `WITH pool_row AS (
+         SELECT id, name, slug, timezone, starts_at, ends_at, ended_early, now() AS db_now
+         FROM ${schema}.pools
+         WHERE id = $1
+       ),
+       active_assignments AS (
+         SELECT number, cycle, status
+         FROM ${schema}.assignments
          WHERE pool_id = $1
            AND (status = 'confirmed' OR reserved_at >= now() - interval '10 minutes')
-         GROUP BY cycle
-         HAVING COUNT(*) >= $2
-       ) c`,
+       ),
+       summary AS (
+         SELECT
+           COUNT(*) FILTER (WHERE status = 'confirmed')::int AS total_picked,
+           COUNT(*) FILTER (WHERE status = 'reserved')::int AS reserved_pending,
+           COALESCE(MAX(cycle), 1)::int AS current_cycle
+         FROM active_assignments
+       ),
+       completed AS (
+         SELECT COUNT(*)::int AS completed_cycles
+         FROM (
+           SELECT cycle
+           FROM active_assignments
+           GROUP BY cycle
+           HAVING COUNT(*) >= $2
+         ) c
+       ),
+       current_nums AS (
+         SELECT COALESCE(
+           array_agg(a.number ORDER BY a.number ASC),
+           '{}'::integer[]
+         ) AS numbers
+         FROM active_assignments a
+         CROSS JOIN summary s
+         WHERE a.cycle = s.current_cycle
+       ),
+       recent_rows AS (
+         SELECT COALESCE(
+           json_agg(
+             json_build_object(
+               'smk', r.smk_id,
+               'number', r.number,
+               'cycle', r.cycle,
+               'confirmedAt', r.confirmed_at
+             )
+             ORDER BY r.confirmed_at DESC
+           ),
+           '[]'::json
+         ) AS items
+         FROM (
+           SELECT smk_id, number, cycle, confirmed_at
+           FROM ${schema}.assignments
+           WHERE pool_id = $1 AND status = 'confirmed'
+           ORDER BY confirmed_at DESC
+           LIMIT 20
+         ) r
+       )
+       SELECT
+         p.id, p.name, p.slug, p.timezone, p.starts_at, p.ends_at, p.ended_early, p.db_now,
+         s.total_picked, s.reserved_pending, s.current_cycle,
+         c.completed_cycles,
+         cn.numbers AS current_cycle_numbers,
+         rr.items AS recent
+       FROM pool_row p
+       CROSS JOIN summary s
+       CROSS JOIN completed c
+       CROSS JOIN current_nums cn
+       CROSS JOIN recent_rows rr`,
       [poolId, TOTAL]
     );
 
-    const { rows: cycleNumRows } = await client.query(
-      `SELECT number, status
-       FROM assignments
-       WHERE pool_id = $1
-         AND cycle = $2
-         AND (status = 'confirmed' OR reserved_at >= now() - interval '10 minutes')
-       ORDER BY number ASC`,
-      [poolId, currentCycle]
-    );
-
-    const pickedSet = new Set(cycleNumRows.map((r) => Number(r.number)));
+    if (rows.length === 0) return null;
+    const row = rows[0];
+    const currentCycle = row.current_cycle;
+    const pickedSet = new Set((row.current_cycle_numbers || []).map(Number));
     const pickedNumbers = [];
     const remainingNumbers = [];
 
@@ -246,37 +272,29 @@ export async function handlePoolAnalytics(request, env, poolId) {
 
     const currentCycleCount = pickedNumbers.length;
     const percentComplete = Math.round((currentCycleCount / TOTAL) * 1000) / 10;
-
-    const { rows: recentRows } = await client.query(
-      `SELECT smk_id, number, cycle, confirmed_at
-       FROM assignments
-       WHERE pool_id = $1 AND status = 'confirmed'
-       ORDER BY confirmed_at DESC
-       LIMIT 20`,
-      [poolId]
-    );
+    const recentItems = Array.isArray(row.recent) ? row.recent : [];
 
     return {
       pool: {
-        id: pool.id,
-        name: pool.name,
-        slug: pool.slug,
-        status: getPoolWindowStatus(pool, pool.db_now),
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        status: getPoolWindowStatus(row, row.db_now),
       },
-      totalPicked: summary.total_picked,
-      reservedPending: summary.reserved_pending,
+      totalPicked: row.total_picked,
+      reservedPending: row.reserved_pending,
       currentCycle,
-      completedCycles: compRows[0].completed_cycles,
+      completedCycles: row.completed_cycles,
       currentCycleCount,
       totalInCycle: TOTAL,
       percentComplete,
       pickedNumbers,
       remainingNumbers,
-      recent: recentRows.map((r) => ({
-        smk: r.smk_id,
+      recent: recentItems.map((r) => ({
+        smk: r.smk,
         number: Number(r.number),
         cycle: Number(r.cycle),
-        confirmedAt: new Date(r.confirmed_at).toISOString(),
+        confirmedAt: new Date(r.confirmedAt).toISOString(),
       })),
     };
   });
@@ -286,10 +304,10 @@ export async function handlePoolAnalytics(request, env, poolId) {
 }
 
 export async function handleArchivePool(request, env, poolId) {
-  const outcome = await withTransaction(env, async (client) => {
+  const outcome = await withTransaction(env, async (client, schema) => {
     const { rows } = await client.query(
       `SELECT id, starts_at, ends_at, ended_early, archived_at, now() AS db_now
-       FROM pools
+       FROM ${schema}.pools
        WHERE id = $1`,
       [poolId]
     );
@@ -302,7 +320,7 @@ export async function handleArchivePool(request, env, poolId) {
     }
 
     const { rows: updated } = await client.query(
-      `UPDATE pools
+      `UPDATE ${schema}.pools
        SET archived_at = COALESCE(archived_at, now()),
            updated_at = now()
        WHERE id = $1
@@ -341,10 +359,10 @@ export async function handleTogglePoolStatus(request, env, poolId) {
 
   const origin = new URL(request.url).origin;
 
-  const outcome = await withTransaction(env, async (client) => {
+  const outcome = await withTransaction(env, async (client, schema) => {
     const { rows } = await client.query(
       `SELECT id, name, slug, timezone, starts_at, ends_at, ended_early, now() AS db_now
-       FROM pools
+       FROM ${schema}.pools
        WHERE id = $1`,
       [poolId]
     );
@@ -355,7 +373,7 @@ export async function handleTogglePoolStatus(request, env, poolId) {
 
     if (action === 'end') {
       const { rows: up } = await client.query(
-        `UPDATE pools
+        `UPDATE ${schema}.pools
          SET ended_early = true,
              updated_at = now()
          WHERE id = $1
@@ -371,7 +389,7 @@ export async function handleTogglePoolStatus(request, env, poolId) {
       if (endMs <= nowMs) {
         // End time has elapsed: set new window from now to now + 4 hours
         const { rows: up } = await client.query(
-          `UPDATE pools
+          `UPDATE ${schema}.pools
            SET starts_at = now(),
                ends_at = now() + interval '4 hours',
                ended_early = false,
@@ -384,7 +402,7 @@ export async function handleTogglePoolStatus(request, env, poolId) {
       } else if (startMs > nowMs) {
         // Upcoming pool activated early: start now, keep existing end time
         const { rows: up } = await client.query(
-          `UPDATE pools
+          `UPDATE ${schema}.pools
            SET starts_at = now(),
                ended_early = false,
                updated_at = now()
@@ -396,7 +414,7 @@ export async function handleTogglePoolStatus(request, env, poolId) {
       } else {
         // Ended early while original window is still active: keep existing start & end time
         const { rows: up } = await client.query(
-          `UPDATE pools
+          `UPDATE ${schema}.pools
            SET ended_early = false,
                updated_at = now()
            WHERE id = $1
