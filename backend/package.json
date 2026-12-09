@@ -12,5 +12,14 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "Vachanamrut Pool backend Cloudflare Worker"
+  "description": "Vachanamrut Pool backend Cloudflare Worker",
+  "dependencies": {
+    "luxon": "^3.7.2",
+    "nanoid": "^5.1.16",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "dotenv": "^18.0.10",
+    "wrangler": "^4.172.1"
+  }
 }
