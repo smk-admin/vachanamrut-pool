@@ -11,3 +11,18 @@ CREATE TABLE IF NOT EXISTS <schema>.pools (
   updated_at  timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT pools_time_order CHECK (ends_at > starts_at)
 );
+
+CREATE TABLE IF NOT EXISTS <schema>.assignments (
+  id                bigserial PRIMARY KEY,
+  pool_id           uuid NOT NULL REFERENCES <schema>.pools(id) ON DELETE CASCADE,
+  cycle             integer NOT NULL CHECK (cycle >= 1),
+  number            integer NOT NULL CHECK (number BETWEEN 1 AND 262),
+  status            text NOT NULL DEFAULT 'reserved' CHECK (status IN ('reserved', 'confirmed')),
+  smk_id            char(6),
+  reservation_token text NOT NULL UNIQUE,
+  reserved_at       timestamptz NOT NULL DEFAULT now(),
+  confirmed_at      timestamptz,
+  CONSTRAINT assignments_unique_pick UNIQUE (pool_id, cycle, number),
+  CONSTRAINT assignments_smk_format CHECK (smk_id IS NULL OR smk_id ~ '^[A-Z0-9]{6}$'),
+  CONSTRAINT assignments_confirmed_has_smk CHECK (status <> 'confirmed' OR smk_id IS NOT NULL)
+);
