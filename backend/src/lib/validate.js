@@ -1,5 +1,7 @@
 import { isValidZone, zonedToUtcISO } from './time.js';
 
+export const ALLOW_MULTIPLE_PER_SMK = true;
+
 const SMK_RE = /^[A-Z0-9]{6}$/;
 
 export function normalizeSmk(input) {
