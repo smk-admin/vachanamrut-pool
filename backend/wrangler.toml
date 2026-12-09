@@ -1,0 +1,12 @@
+name = "vachanamrut-pool"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "../frontend"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+DB_SCHEMA = "vachanamrut_pool"
