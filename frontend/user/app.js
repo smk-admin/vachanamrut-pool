@@ -1,28 +1,70 @@
 const GUJARATI_DIGITS = ['૦', '૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯'];
+const LANG_STORAGE_KEY = 'vachanamrut_lang';
 
-export const STRINGS = {
-  greeting: 'જય સ્વામિનારાયણ',
-  pageTitle: 'શ્રી વચનામૃત',
-  pickButton: 'વચનામૃત નંબર મેળવો',
-  resultLead: 'આપનું વચનામૃત',
-  ackText: 'કૃપા કરીને આ વચનામૃત વાંચવા માટે સ્વીકારો.',
-  smkLabel: 'આપનો SMK-ID દાખલ કરો',
-  acceptButton: 'સ્વીકારો',
-  pickAnotherButton: 'બીજું વચનામૃત મેળવો',
-  successGreeting: 'જય સ્વામિનારાયણ!',
-  successLine2Prefix: 'આપનું વચનામૃત',
-  successLine3: 'નોંધાઈ ગયું છે. કૃપા કરીને વાંચો.',
-  errors: {
-    invalidLink: 'આ લિંક માન્ય નથી. કૃપા કરીને સાચી લિંક ખોલો.',
-    notStarted: 'આ સમૂહ હજી શરૂ થયો નથી. શરૂઆત: {start}',
-    ended: 'આ સમૂહ પૂર્ણ થયો છે.',
-    invalidSmk: 'કૃપા કરીને આપનો SMK-ID દાખલ કરો.',
-    expired: 'સમય પૂર્ણ થયો, ફરી પ્રયત્ન કરો.',
-    rateLimited: 'ઘણા બધા પ્રયત્નો થયા છે. થોડી વાર પછી ફરી પ્રયત્ન કરો.',
-    generic: 'કંઈક ભૂલ થઈ. ફરી પ્રયત્ન કરો.',
-    network: 'નેટવર્કની ભૂલ થઈ. કૃપા કરીને ફરી પ્રયત્ન કરો.',
+const SECTION_EN_MAP = {
+  'ગઢડા પ્રથમ': 'Gadhada Pratham',
+  'સારંગપુર': 'Sarangpur',
+  'કારિયાણી': 'Kariyani',
+  'લોયા': 'Loya',
+  'પંચાળા': 'Panchala',
+  'ગઢડા મધ્ય': 'Gadhada Madhya',
+  'વડતાલ': 'Vadtal',
+  'અમદાવાદ': 'Ahmedabad',
+  'ગઢડા અંત્ય': 'Gadhada Antya',
+};
+
+export const STRINGS_BY_LANG = {
+  gu: {
+    greeting: 'જય સ્વામિનારાયણ',
+    pageTitle: 'શ્રી વચનામૃત',
+    pickButton: 'વચનામૃત નંબર મેળવો',
+    resultLead: 'આપનું વચનામૃત',
+    ackText: 'કૃપા કરીને આ વચનામૃત વાંચવા માટે સ્વીકારો.',
+    smkLabel: 'આપનો SMK-ID દાખલ કરો',
+    acceptButton: 'સ્વીકારો',
+    readVachanamrutButton: 'વચનામૃત વાંચો',
+    pickAnotherButton: 'બીજું વચનામૃત મેળવો',
+    successGreeting: 'જય સ્વામિનારાયણ!',
+    successLine2Prefix: 'આપનું વચનામૃત',
+    successLine3: 'નોંધાઈ ગયું છે. કૃપા કરીને વાંચો.',
+    errors: {
+      invalidLink: 'આ લિંક માન્ય નથી. કૃપા કરીને સાચી લિંક ખોલો.',
+      notStarted: 'આ સમૂહ હજી શરૂ થયો નથી. શરૂઆત: {start}',
+      ended: 'આ સમૂહ પૂર્ણ થયો છે.',
+      invalidSmk: 'કૃપા કરીને આપનો SMK-ID દાખલ કરો.',
+      expired: 'સમય પૂર્ણ થયો, ફરી પ્રયત્ન કરો.',
+      rateLimited: 'ઘણા બધા પ્રયત્નો થયા છે. થોડી વાર પછી ફરી પ્રયત્ન કરો.',
+      generic: 'કંઈક ભૂલ થઈ. ફરી પ્રયત્ન કરો.',
+      network: 'નેટવર્કની ભૂલ થઈ. કૃપા કરીને ફરી પ્રયત્ન કરો.',
+    },
+  },
+  en: {
+    greeting: 'Jay Swaminarayan',
+    pageTitle: 'Shri Vachanamrut',
+    pickButton: 'Get Vachanamrut Number',
+    resultLead: 'Your Vachanamrut',
+    ackText: 'Please accept to read this Vachanamrut.',
+    smkLabel: 'Enter your SMK-ID',
+    acceptButton: 'Accept',
+    readVachanamrutButton: 'Read Vachanamrut',
+    pickAnotherButton: 'Get Another Vachanamrut',
+    successGreeting: 'Jay Swaminarayan!',
+    successLine2Prefix: 'Your Vachanamrut',
+    successLine3: 'has been recorded. Please read it.',
+    errors: {
+      invalidLink: 'This link is invalid. Please open a valid link.',
+      notStarted: 'This pool has not started yet. Starts: {start}',
+      ended: 'This pool has ended.',
+      invalidSmk: 'Please enter your SMK-ID.',
+      expired: 'Session expired, please try again.',
+      rateLimited: 'Too many attempts. Please try again shortly.',
+      generic: 'Something went wrong. Please try again.',
+      network: 'Network error. Please try again.',
+    },
   },
 };
+
+export const STRINGS = STRINGS_BY_LANG.gu;
 
 export function toGujaratiNumber(n) {
   const num = Number(n);
@@ -36,15 +78,32 @@ export function toGujaratiNumber(n) {
   return String(num).replace(/\d/g, (d) => GUJARATI_DIGITS[Number(d)]);
 }
 
-export function formatPoolDate(isoString, timeZone) {
+function toEnglishDigits(str) {
+  return String(str).replace(/[૦-૯]/g, (ch) => String(GUJARATI_DIGITS.indexOf(ch)));
+}
+
+export function formatVachanamrutTitle(title, number, lang = currentLang) {
+  if (lang === 'en') {
+    if (typeof title === 'string' && title.includes(' - ')) {
+      const [section, numPart] = title.split(' - ');
+      const enSection = SECTION_EN_MAP[section.trim()] || section.trim();
+      return `${enSection} - ${toEnglishDigits(numPart.trim())}`;
+    }
+    return number !== undefined && number !== null ? String(number) : String(title || '');
+  }
+  return title || toGujaratiNumber(number);
+}
+
+export function formatPoolDate(isoString, timeZone, lang = 'gu') {
+  const locale = lang === 'en' ? 'en-US' : 'gu-IN';
   try {
-    return new Intl.DateTimeFormat('gu-IN', {
+    return new Intl.DateTimeFormat(locale, {
       timeZone,
       dateStyle: 'medium',
       timeStyle: 'short',
     }).format(new Date(isoString));
   } catch {
-    return new Date(isoString).toLocaleString('gu-IN');
+    return new Date(isoString).toLocaleString(locale);
   }
 }
 
@@ -52,6 +111,10 @@ const slug = location.pathname.split('/')[2] || '';
 const STORAGE_KEY = slug ? `vachanamrut_pick_${slug}` : '';
 
 const els = {
+  langGuBtn: document.getElementById('lang-gu-btn'),
+  langEnBtn: document.getElementById('lang-en-btn'),
+  greetingText: document.getElementById('greeting-text'),
+  pageTitle: document.getElementById('page-title'),
   poolName: document.getElementById('pool-name'),
   statusBanner: document.getElementById('status-banner'),
   pickStage: document.getElementById('pick-stage'),
@@ -67,20 +130,63 @@ const els = {
   acceptBtn: document.getElementById('accept-btn'),
   successCard: document.getElementById('success-card'),
   successMessage: document.getElementById('success-message'),
+  readVachanamrutBtn: document.getElementById('read-vachanamrut-btn'),
   pickAnotherBtn: document.getElementById('pick-another-btn'),
 };
 
+let currentLang = 'gu';
+try {
+  const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+  if (savedLang === 'en' || savedLang === 'gu') {
+    currentLang = savedLang;
+  }
+} catch {
+  // Ignore storage access errors
+}
+
 let poolMeta = null;
 let currentPick = null;
+let lastConfirmed = null;
+let currentBanner = null;
+let currentFormError = null;
 
-function showBanner(message, type = 'info') {
-  els.statusBanner.textContent = message;
+function t() {
+  return STRINGS_BY_LANG[currentLang] || STRINGS_BY_LANG.gu;
+}
+
+function resolveErrorMessage(key, data = null) {
+  const strings = t();
+  if (key === 'notStarted') {
+    const startIso = data?.startsAt || poolMeta?.startsAt;
+    const tz = poolMeta?.timezone;
+    const startText = startIso ? formatPoolDate(startIso, tz, currentLang) : '';
+    return strings.errors.notStarted.replace('{start}', startText);
+  }
+  return strings.errors[key] || strings.errors.generic;
+}
+
+function showBanner(key, type = 'info', data = null) {
+  currentBanner = { key, type, data };
+  els.statusBanner.textContent = resolveErrorMessage(key, data);
   els.statusBanner.className = `status-banner status-${type}`;
 }
 
 function hideBanner() {
+  currentBanner = null;
   els.statusBanner.textContent = '';
   els.statusBanner.className = 'status-banner hidden';
+}
+
+function showFormError(key, data = null) {
+  currentFormError = { key, data };
+  els.formError.textContent = resolveErrorMessage(key, data);
+  els.formError.classList.remove('hidden');
+}
+
+function hideFormError() {
+  currentFormError = null;
+  els.formError.textContent = '';
+  els.formError.classList.add('hidden');
 }
 
 function setButtonLoading(btn, loading) {
@@ -91,21 +197,87 @@ function setButtonLoading(btn, loading) {
   btn.disabled = loading;
 }
 
-function populateStaticText() {
-  els.pickBtn.querySelector('.btn-label').textContent = STRINGS.pickButton;
-  els.resultLead.textContent = STRINGS.resultLead;
-  els.ackText.textContent = STRINGS.ackText;
-  els.smkLabel.textContent = STRINGS.smkLabel;
-  els.acceptBtn.querySelector('.btn-label').textContent = STRINGS.acceptButton;
-  els.pickAnotherBtn.textContent = STRINGS.pickAnotherButton;
+function renderSuccessMessage() {
+  if (!lastConfirmed) return;
+  const strings = t();
+  const titleText = formatVachanamrutTitle(lastConfirmed.title, lastConfirmed.number, currentLang);
+  els.successMessage.innerHTML = '';
+
+  const line1 = document.createElement('span');
+  line1.className = 'success-line';
+  line1.textContent = `${strings.successGreeting} ${lastConfirmed.smkText}`;
+
+  const line2 = document.createElement('span');
+  line2.className = 'success-line';
+  line2.append(`${strings.successLine2Prefix} `);
+  const titleSpan = document.createElement('span');
+  titleSpan.className = 'success-title';
+  titleSpan.textContent = `"${titleText}"`;
+  line2.append(titleSpan);
+
+  const line3 = document.createElement('span');
+  line3.className = 'success-line';
+  line3.textContent = strings.successLine3;
+
+  els.successMessage.append(line1, line2, line3);
 }
 
+function applyLanguage() {
+  const strings = t();
+  document.documentElement.lang = currentLang;
+
+  els.langGuBtn.setAttribute('aria-pressed', String(currentLang === 'gu'));
+  els.langEnBtn.setAttribute('aria-pressed', String(currentLang === 'en'));
+
+  els.greetingText.textContent = strings.greeting;
+  els.pageTitle.textContent = strings.pageTitle;
+  document.title = poolMeta?.name
+    ? `${poolMeta.name} — ${strings.pageTitle}`
+    : `${strings.greeting} — ${strings.pageTitle}`;
+
+  els.pickBtn.querySelector('.btn-label').textContent = strings.pickButton;
+  els.resultLead.textContent = strings.resultLead;
+  els.ackText.textContent = strings.ackText;
+  els.smkLabel.textContent = strings.smkLabel;
+  els.acceptBtn.querySelector('.btn-label').textContent = strings.acceptButton;
+  els.readVachanamrutBtn.textContent = strings.readVachanamrutButton;
+  els.pickAnotherBtn.textContent = strings.pickAnotherButton;
+
+  if (currentBanner) {
+    els.statusBanner.textContent = resolveErrorMessage(currentBanner.key, currentBanner.data);
+  }
+  if (currentFormError) {
+    els.formError.textContent = resolveErrorMessage(currentFormError.key, currentFormError.data);
+  }
+  if (currentPick) {
+    els.pickedNumber.textContent = formatVachanamrutTitle(currentPick.title, currentPick.number, currentLang);
+  }
+  if (lastConfirmed) {
+    renderSuccessMessage();
+  }
+}
+
+function setLanguage(lang) {
+  if (lang !== 'gu' && lang !== 'en') return;
+  if (currentLang === lang) return;
+  currentLang = lang;
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch {
+    // Ignore storage access errors
+  }
+  applyLanguage();
+}
+
+els.langGuBtn.addEventListener('click', () => setLanguage('gu'));
+els.langEnBtn.addEventListener('click', () => setLanguage('en'));
+
 async function init() {
-  populateStaticText();
+  applyLanguage();
 
   if (!slug) {
     els.pickStage.classList.add('hidden');
-    showBanner(STRINGS.errors.invalidLink, 'error');
+    showBanner('invalidLink', 'error');
     return;
   }
 
@@ -113,27 +285,26 @@ async function init() {
     const res = await fetch(`/api/p/${encodeURIComponent(slug)}`, { cache: 'no-store' });
     if (res.status === 404) {
       els.pickStage.classList.add('hidden');
-      showBanner(STRINGS.errors.invalidLink, 'error');
+      showBanner('invalidLink', 'error');
       return;
     }
     if (!res.ok) {
-      showBanner(STRINGS.errors.generic, 'error');
+      showBanner('generic', 'error');
       return;
     }
 
     poolMeta = await res.json();
     els.poolName.textContent = poolMeta.name;
-    document.title = `${poolMeta.name} — ${STRINGS.pageTitle}`;
+    document.title = `${poolMeta.name} — ${t().pageTitle}`;
 
     if (poolMeta.status === 'upcoming') {
-      const startText = formatPoolDate(poolMeta.startsAt, poolMeta.timezone);
-      showBanner(STRINGS.errors.notStarted.replace('{start}', startText), 'warn');
+      showBanner('notStarted', 'warn', { startsAt: poolMeta.startsAt });
       els.pickBtn.disabled = true;
       return;
     }
 
     if (poolMeta.status === 'ended') {
-      showBanner(STRINGS.errors.ended, 'warn');
+      showBanner('ended', 'warn');
       els.pickBtn.disabled = true;
       return;
     }
@@ -153,7 +324,7 @@ async function init() {
       }
     }
   } catch {
-    showBanner(STRINGS.errors.network, 'error');
+    showBanner('network', 'error');
   }
 }
 
@@ -162,11 +333,11 @@ function resetToPickStage() {
     sessionStorage.removeItem(STORAGE_KEY);
   }
   currentPick = null;
+  lastConfirmed = null;
   els.resultCard.classList.add('hidden');
   els.smkForm.classList.add('hidden');
   els.smkInput.value = '';
-  els.formError.textContent = '';
-  els.formError.classList.add('hidden');
+  hideFormError();
   setButtonLoading(els.acceptBtn, false);
   els.acceptBtn.disabled = true;
 
@@ -182,7 +353,7 @@ function resetToPickStage() {
 function showPickedState(pick) {
   currentPick = pick;
   els.pickStage.classList.add('hidden');
-  els.pickedNumber.textContent = pick.title || toGujaratiNumber(pick.number);
+  els.pickedNumber.textContent = formatVachanamrutTitle(pick.title, pick.number, currentLang);
   els.resultCard.classList.remove('hidden');
   els.smkForm.classList.remove('hidden');
   els.smkInput.focus();
@@ -190,27 +361,21 @@ function showPickedState(pick) {
 
 function mapApiError(data, status) {
   if (status === 429 || data?.code === 'RATE_LIMITED') {
-    return { message: STRINGS.errors.rateLimited, retryable: true };
+    return { key: 'rateLimited', retryable: true };
   }
   if (data?.code === 'POOL_NOT_STARTED') {
-    const startText = data.startsAt
-      ? formatPoolDate(data.startsAt, poolMeta?.timezone)
-      : '';
-    return {
-      message: STRINGS.errors.notStarted.replace('{start}', startText),
-      retryable: false,
-    };
+    return { key: 'notStarted', data: { startsAt: data.startsAt }, retryable: false };
   }
   if (data?.code === 'POOL_ENDED') {
-    return { message: STRINGS.errors.ended, retryable: false };
+    return { key: 'ended', retryable: false };
   }
   if (data?.code === 'INVALID_SMK') {
-    return { message: STRINGS.errors.invalidSmk, retryable: true };
+    return { key: 'invalidSmk', retryable: true };
   }
   if (data?.code === 'RESERVATION_EXPIRED') {
-    return { message: STRINGS.errors.expired, retryable: true };
+    return { key: 'expired', retryable: true };
   }
-  return { message: STRINGS.errors.generic, retryable: true };
+  return { key: 'generic', retryable: true };
 }
 
 els.pickBtn.addEventListener('click', async () => {
@@ -226,7 +391,7 @@ els.pickBtn.addEventListener('click', async () => {
 
     if (!res.ok) {
       const mapped = mapApiError(data, res.status);
-      showBanner(mapped.message, mapped.retryable ? 'error' : 'warn');
+      showBanner(mapped.key, mapped.retryable ? 'error' : 'warn', mapped.data);
       setButtonLoading(els.pickBtn, false);
       if (!mapped.retryable) {
         els.pickBtn.disabled = true;
@@ -239,7 +404,7 @@ els.pickBtn.addEventListener('click', async () => {
     }
     showPickedState(data);
   } catch {
-    showBanner(STRINGS.errors.network, 'error');
+    showBanner('network', 'error');
     setButtonLoading(els.pickBtn, false);
   }
 });
@@ -250,8 +415,7 @@ els.smkInput.addEventListener('input', () => {
     els.smkInput.value = cleaned;
   }
   const trimmed = cleaned.trim();
-  els.formError.classList.add('hidden');
-  els.formError.textContent = '';
+  hideFormError();
   els.acceptBtn.disabled = trimmed.length < 1 || trimmed.length > 32;
 });
 
@@ -259,16 +423,15 @@ els.smkForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const smk = els.smkInput.value.trim().toUpperCase();
   if (smk.length < 1 || smk.length > 32) {
-    els.formError.textContent = STRINGS.errors.invalidSmk;
-    els.formError.classList.remove('hidden');
+    showFormError('invalidSmk');
     return;
   }
   if (!currentPick?.token) {
-    showBanner(STRINGS.errors.expired, 'error');
+    showBanner('expired', 'error');
     return;
   }
 
-  els.formError.classList.add('hidden');
+  hideFormError();
   setButtonLoading(els.acceptBtn, true);
 
   try {
@@ -283,12 +446,11 @@ els.smkForm.addEventListener('submit', async (e) => {
     if (!res.ok) {
       if (data?.code === 'RESERVATION_EXPIRED') {
         resetToPickStage();
-        showBanner(STRINGS.errors.expired, 'error');
+        showBanner('expired', 'error');
         return;
       }
       const mapped = mapApiError(data, res.status);
-      els.formError.textContent = mapped.message;
-      els.formError.classList.remove('hidden');
+      showFormError(mapped.key, mapped.data);
       setButtonLoading(els.acceptBtn, false);
       return;
     }
@@ -304,31 +466,15 @@ els.smkForm.addEventListener('submit', async (e) => {
     els.acceptBtn.disabled = true;
     hideBanner();
 
-    const titleText = data.title || toGujaratiNumber(data.number);
-    const smkText = data.smk || smk;
-    els.successMessage.innerHTML = '';
-
-    const line1 = document.createElement('span');
-    line1.className = 'success-line';
-    line1.textContent = `${STRINGS.successGreeting} ${smkText}`;
-
-    const line2 = document.createElement('span');
-    line2.className = 'success-line';
-    line2.append(`${STRINGS.successLine2Prefix} `);
-    const titleSpan = document.createElement('span');
-    titleSpan.className = 'success-title';
-    titleSpan.textContent = `"${titleText}"`;
-    line2.append(titleSpan);
-
-    const line3 = document.createElement('span');
-    line3.className = 'success-line';
-    line3.textContent = STRINGS.successLine3;
-
-    els.successMessage.append(line1, line2, line3);
+    lastConfirmed = {
+      title: data.title,
+      number: data.number,
+      smkText: data.smk || smk,
+    };
+    renderSuccessMessage();
     els.successCard.classList.remove('hidden');
   } catch {
-    els.formError.textContent = STRINGS.errors.network;
-    els.formError.classList.remove('hidden');
+    showFormError('network');
     setButtonLoading(els.acceptBtn, false);
   }
 });

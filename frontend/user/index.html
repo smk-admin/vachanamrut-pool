@@ -8,13 +8,17 @@
   <title>જય સ્વામિનારાયણ — શ્રી વચનામૃત</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Serif+Gujarati:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Serif+Gujarati:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/shared/theme.css">
   <link rel="stylesheet" href="/assets/user/styles.css">
 </head>
 <body>
   <main class="user-shell">
     <section class="spiritual-card user-card" aria-labelledby="page-title">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="lang-gu-btn" type="button" class="lang-btn" data-lang="gu" aria-pressed="true">ગુજ</button>
+        <button id="lang-en-btn" type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
       <header class="user-header">
         <div class="namaste-ornament" aria-hidden="true">🙏</div>
         <p id="greeting-text" class="greeting-text">જય સ્વામિનારાયણ</p>
@@ -65,7 +69,16 @@
       <section id="success-card" class="success-card hidden" aria-live="polite">
         <div class="success-badge" aria-hidden="true">🙏</div>
         <p id="success-message" class="success-message"></p>
-        <button id="pick-another-btn" type="button" class="btn-saffron pick-another-btn">બીજું વચનામૃત મેળવો</button>
+        <div class="success-actions">
+          <a
+            id="read-vachanamrut-btn"
+            class="btn-saffron read-vachanamrut-btn"
+            href="https://r2.smk.org/book/Vachanamrut-Small-Link.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >વચનામૃત વાંચો</a>
+          <button id="pick-another-btn" type="button" class="btn-outline pick-another-btn">બીજું વચનામૃત મેળવો</button>
+        </div>
       </section>
     </section>
   </main>

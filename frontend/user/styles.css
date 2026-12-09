@@ -4,6 +4,23 @@ body {
   color: var(--ink);
 }
 
+html[lang="en"] body {
+  font-family: var(--font-en);
+}
+
+html[lang="en"] .gu-title,
+html[lang="en"] .picked-title,
+html[lang="en"] .success-title {
+  font-family: var(--font-en);
+}
+
+html[lang="en"] .pick-btn,
+html[lang="en"] .accept-btn,
+html[lang="en"] .read-vachanamrut-btn,
+html[lang="en"] .pick-another-btn {
+  font-family: var(--font-en);
+}
+
 .user-shell {
   min-height: 100dvh;
   display: flex;
@@ -17,6 +34,41 @@ body {
   max-width: 480px;
   padding: 1.5rem 1.35rem;
   text-align: center;
+}
+
+.lang-toggle {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 2;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--sandal);
+  border: 1.5px solid var(--border-gold);
+}
+
+.lang-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-en);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.38rem 0.62rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lang-btn[data-lang="gu"] {
+  font-family: var(--font-gu-body);
+}
+
+.lang-btn[aria-pressed="true"] {
+  background: var(--saffron);
+  color: #FFFFFF;
 }
 
 .user-header {
@@ -234,12 +286,50 @@ body {
   color: var(--kesari-deep);
 }
 
-.pick-another-btn {
+.success-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+}
+
+.read-vachanamrut-btn {
   width: 100%;
   min-height: 48px;
-  margin-top: 1.1rem;
   font-family: var(--font-gu-body);
   font-size: 1.05rem;
+  text-decoration: none;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.4rem;
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--gold);
+  background: var(--surface);
+  color: var(--maroon);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: #FFF3DA;
+  transform: translateY(-1px);
+}
+
+.btn-outline:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.pick-another-btn {
+  width: 100%;
+  font-family: var(--font-gu-body);
+  font-size: 1.02rem;
 }
 
 .spinner {
