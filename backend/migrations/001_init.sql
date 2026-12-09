@@ -30,3 +30,8 @@ CREATE TABLE IF NOT EXISTS <schema>.assignments (
 CREATE INDEX IF NOT EXISTS assignments_pool_cycle_idx ON <schema>.assignments (pool_id, cycle);
 CREATE INDEX IF NOT EXISTS assignments_pool_smk_idx ON <schema>.assignments (pool_id, smk_id);
 CREATE INDEX IF NOT EXISTS pools_window_idx ON <schema>.pools (starts_at, ends_at);
+
+CREATE TABLE IF NOT EXISTS <schema>.schema_migrations (
+  name       text PRIMARY KEY,
+  applied_at timestamptz NOT NULL DEFAULT now()
+);
