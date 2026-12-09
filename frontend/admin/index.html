@@ -53,8 +53,20 @@
           </div>
 
           <div class="field field-full">
-            <label for="pool-tz">Timezone</label>
-            <select id="pool-tz" name="timezone" required></select>
+            <label for="pool-tz-search">Timezone</label>
+            <div id="tz-combobox" class="tz-combobox">
+              <input
+                id="pool-tz-search"
+                type="text"
+                autocomplete="off"
+                placeholder="Search timezone (e.g. Toronto, Kolkata, UTC)..."
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="tz-listbox"
+              >
+              <input id="pool-tz" name="timezone" type="hidden" required>
+              <div id="tz-listbox" class="tz-popup hidden" role="listbox" aria-label="Timezones"></div>
+            </div>
           </div>
         </div>
 

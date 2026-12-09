@@ -46,31 +46,34 @@ export const api = {
   analytics: (id) => requestJson(`/pools/${encodeURIComponent(id)}/analytics`),
 };
 
-export function populateTimezones(selectEl) {
-  const pinned = ['America/Toronto', 'Asia/Kolkata'];
+const PINNED_ZONES = ['America/Toronto', 'Asia/Kolkata'];
+
+function getOrderedTimezones() {
   let allZones = [];
   try {
     allZones = Intl.supportedValuesOf('timeZone');
   } catch {
-    allZones = [...pinned, 'UTC', 'America/New_York', 'America/Los_Angeles', 'Europe/London'];
+    allZones = [...PINNED_ZONES, 'UTC', 'America/New_York', 'America/Los_Angeles', 'Europe/London'];
   }
+  const remaining = allZones.filter((z) => !PINNED_ZONES.includes(z));
+  return [...PINNED_ZONES, ...remaining];
+}
 
-  const remaining = allZones.filter((z) => !pinned.includes(z));
-  const ordered = [...pinned, ...remaining];
-
-  selectEl.innerHTML = '';
-  for (const zone of ordered) {
-    const opt = document.createElement('option');
-    opt.value = zone;
-    opt.textContent = zone;
-    selectEl.appendChild(opt);
-  }
-
+function getDefaultTimezone(ordered) {
   const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   if (localZone && ordered.includes(localZone)) {
-    selectEl.value = localZone;
-  } else {
-    selectEl.value = 'America/Toronto';
+    return localZone;
+  }
+  return 'America/Toronto';
+}
+
+export function populateTimezones(hiddenInputEl) {
+  const ordered = getOrderedTimezones();
+  const def = getDefaultTimezone(ordered);
+  hiddenInputEl.value = def;
+  const searchEl = document.getElementById('pool-tz-search');
+  if (searchEl) {
+    searchEl.value = def;
   }
 }
 
@@ -83,6 +86,9 @@ const els = {
   poolStart: document.getElementById('pool-start'),
   poolEnd: document.getElementById('pool-end'),
   poolTz: document.getElementById('pool-tz'),
+  tzCombobox: document.getElementById('tz-combobox'),
+  tzSearch: document.getElementById('pool-tz-search'),
+  tzListbox: document.getElementById('tz-listbox'),
   formErrors: document.getElementById('form-errors'),
   submitPoolBtn: document.getElementById('submit-pool-btn'),
   shareBox: document.getElementById('share-box'),
@@ -109,8 +115,122 @@ const els = {
 };
 
 let editingPoolId = null;
+let endManuallyEdited = false;
 let poolsCache = [];
 let activeAnalyticsPoolId = null;
+
+function addDaysToLocalDateTime(localStr, days) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(localStr)) return '';
+  const [datePart, timePart] = localStr.split('T');
+  const [y, m, d] = datePart.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}T${timePart}`;
+}
+
+function checkDateOrderLive() {
+  const s = els.poolStart.value;
+  const e = els.poolEnd.value;
+  if (s && e && s >= e) {
+    showFormErrors(['Start date and time cannot be later than or equal to end date and time.']);
+  } else {
+    showFormErrors([]);
+  }
+}
+
+els.poolStart.addEventListener('input', () => {
+  if (els.poolStart.value && (!endManuallyEdited || !els.poolEnd.value)) {
+    const autoEnd = addDaysToLocalDateTime(els.poolStart.value, 2);
+    if (autoEnd) {
+      els.poolEnd.value = autoEnd;
+    }
+  }
+  checkDateOrderLive();
+});
+
+els.poolEnd.addEventListener('input', () => {
+  endManuallyEdited = Boolean(els.poolEnd.value);
+  checkDateOrderLive();
+});
+
+// Searchable timezone combobox
+const allTimezones = getOrderedTimezones();
+
+function renderTimezoneOptions(filterText = '') {
+  const q = filterText.trim().toLowerCase();
+  const matches = q
+    ? allTimezones.filter((z) => z.toLowerCase().includes(q))
+    : allTimezones;
+
+  if (matches.length === 0) {
+    els.tzListbox.innerHTML = '<div class="tz-empty">No matching timezones</div>';
+    return;
+  }
+
+  const current = els.poolTz.value;
+  els.tzListbox.innerHTML = matches
+    .map(
+      (z) =>
+        `<button type="button" class="tz-option${z === current ? ' tz-selected' : ''}" role="option" data-tz="${escapeHtml(z)}" aria-selected="${z === current}">${escapeHtml(z)}</button>`
+    )
+    .join('');
+}
+
+function openTzPopup() {
+  renderTimezoneOptions('');
+  els.tzListbox.classList.remove('hidden');
+  els.tzSearch.setAttribute('aria-expanded', 'true');
+}
+
+function closeTzPopup(restoreValue = true) {
+  els.tzListbox.classList.add('hidden');
+  els.tzSearch.setAttribute('aria-expanded', 'false');
+  if (restoreValue && els.poolTz.value) {
+    els.tzSearch.value = els.poolTz.value;
+  }
+}
+
+els.tzSearch.addEventListener('focus', () => {
+  els.tzSearch.select();
+  openTzPopup();
+});
+
+els.tzSearch.addEventListener('input', () => {
+  if (els.tzListbox.classList.contains('hidden')) {
+    els.tzListbox.classList.remove('hidden');
+    els.tzSearch.setAttribute('aria-expanded', 'true');
+  }
+  renderTimezoneOptions(els.tzSearch.value);
+});
+
+els.tzSearch.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeTzPopup(true);
+    els.tzSearch.blur();
+  } else if (e.key === 'Enter' && !els.tzListbox.classList.contains('hidden')) {
+    const firstOpt = els.tzListbox.querySelector('.tz-option');
+    if (firstOpt) {
+      e.preventDefault();
+      els.poolTz.value = firstOpt.dataset.tz;
+      els.tzSearch.value = firstOpt.dataset.tz;
+      closeTzPopup(false);
+    }
+  }
+});
+
+els.tzListbox.addEventListener('click', (e) => {
+  const opt = e.target.closest('.tz-option');
+  if (!opt) return;
+  els.poolTz.value = opt.dataset.tz;
+  els.tzSearch.value = opt.dataset.tz;
+  closeTzPopup(false);
+});
+
+document.addEventListener('click', (e) => {
+  if (!els.tzCombobox.contains(e.target) && !els.tzListbox.classList.contains('hidden')) {
+    closeTzPopup(true);
+  }
+});
 
 async function copyText(text, fallbackInput = null) {
   try {
@@ -205,6 +325,7 @@ els.poolForm.addEventListener('submit', async (e) => {
       els.openShareLink.href = created.publicUrl;
       els.shareBox.classList.remove('hidden');
       els.poolForm.reset();
+      endManuallyEdited = false;
       populateTimezones(els.poolTz);
       showToast('Pool created successfully', 'success');
     }
@@ -241,6 +362,7 @@ function statusBadgeHtml(status) {
 
 function enterEditMode(pool) {
   editingPoolId = pool.id;
+  endManuallyEdited = true;
   els.formHeading.textContent = `Edit Pool: ${pool.name}`;
   els.submitPoolBtn.textContent = 'Save Changes';
   els.cancelEditBtn.classList.remove('hidden');
@@ -251,6 +373,7 @@ function enterEditMode(pool) {
   els.poolStart.value = pool.startLocal;
   els.poolEnd.value = pool.endLocal;
   els.poolTz.value = pool.timezone;
+  els.tzSearch.value = pool.timezone;
 
   showFormErrors([]);
   els.poolName.focus();
@@ -259,6 +382,7 @@ function enterEditMode(pool) {
 
 function exitEditMode() {
   editingPoolId = null;
+  endManuallyEdited = false;
   els.formHeading.textContent = 'Create Pool';
   els.submitPoolBtn.textContent = 'Create Pool';
   els.cancelEditBtn.classList.add('hidden');
