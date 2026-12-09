@@ -568,9 +568,9 @@ body {
 }
 
 .chip-picked {
-  background: #ECFDF5;
-  color: #166534;
-  border: 1.5px solid #86EFAC;
+  background: var(--maroon);
+  color: #FFFFFF;
+  border: 1.5px solid var(--maroon);
 }
 
 .chip-remaining {
