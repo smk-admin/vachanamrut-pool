@@ -62,7 +62,7 @@ function constantTimeSecretMatch(candidate, expected) {
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
-async function serveAsset(request, env, assetPath) {
+async function serveAsset(request, env, assetPath, statusOverride = null) {
   if (!env.ASSETS) {
     return notFound();
   }
@@ -71,7 +71,34 @@ async function serveAsset(request, env, assetPath) {
   if (res.status === 404) {
     return notFound();
   }
+  if (statusOverride !== null) {
+    return securityHeaders(
+      new Response(res.body, {
+        status: statusOverride,
+        headers: res.headers,
+      })
+    );
+  }
   return securityHeaders(res);
+}
+
+async function serve404Page(request, env) {
+  if (env.ASSETS) {
+    const assetUrl = new URL('/404.html', request.url);
+    const res = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: 'GET' }));
+    if (res.status === 200) {
+      return securityHeaders(
+        new Response(res.body, {
+          status: 404,
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store',
+          },
+        })
+      );
+    }
+  }
+  return notFound();
 }
 
 export default {
@@ -83,6 +110,15 @@ export default {
 
       if ((method === 'POST' || method === 'PUT') && (await exceedsBodyLimit(request))) {
         return badRequest('Request body exceeds 2 KB limit', 'PAYLOAD_TOO_LARGE');
+      }
+
+      if (method === 'GET' && pathname === '/robots.txt') {
+        return securityHeaders(
+          new Response('User-agent: *\nDisallow: /\n', {
+            status: 200,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          })
+        );
       }
 
       // Static assets: /assets/user/*, /assets/admin/*, /assets/shared/*
@@ -159,7 +195,7 @@ export default {
         }
       }
 
-      return notFound();
+      return await serve404Page(request, env);
     } catch (err) {
       console.error('Unhandled error:', err);
       return serverError();
