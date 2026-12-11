@@ -15,6 +15,10 @@ port = 8787
 [vars]
 DB_SCHEMA = "vachanamrut_pool"
 
+[[r2_buckets]]
+binding = "BOOKS_BUCKET"
+bucket_name = "vachanamrut-pool-assets"
+
 # ==============================================================================
 # ENVIRONMENT: PRODUCTION (Org Cloudflare + Org Supabase)
 # Profile: org (admin@smk-usa.org)
@@ -35,6 +39,10 @@ NODE_ENV = "production"
 [[env.prod.hyperdrive]]
 binding = "HYPERDRIVE"
 id = "8ef473f2d64d49daa6711a9e9409d008"
+
+[[env.prod.r2_buckets]]
+binding = "BOOKS_BUCKET"
+bucket_name = "vachanamrut-pool-assets"
 
 [env.prod.placement]
 mode = "smart"

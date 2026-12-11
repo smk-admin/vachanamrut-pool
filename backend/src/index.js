@@ -103,8 +103,79 @@ async function serve404Page(request, env) {
   return notFound();
 }
 
+const BOOK_PDF_PATH = '/book/Vachanamrut-Small-Link.pdf';
+const BOOK_PDF_R2_KEY = 'book/Vachanamrut-Small-Link.pdf';
+const BOOK_CACHE_CONTROL = 'public, max-age=31536000, immutable';
+
+async function serveBookPdf(request, env, ctx) {
+  if (!env.BOOKS_BUCKET) {
+    return notFound();
+  }
+
+  const method = request.method.toUpperCase();
+  const cache = caches.default;
+  const cacheKey = new Request(request.url, { method: 'GET' });
+
+  const cached = await cache.match(request);
+  if (cached) {
+    if (method === 'HEAD') {
+      return new Response(null, { status: cached.status, headers: cached.headers });
+    }
+    return cached;
+  }
+
+  const rangeHeader = request.headers.get('Range');
+  const object = await env.BOOKS_BUCKET.get(BOOK_PDF_R2_KEY, {
+    range: rangeHeader ? request.headers : undefined,
+    onlyIf: request.headers,
+  });
+
+  if (!object) {
+    return notFound();
+  }
+
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  if (!headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/pdf');
+  }
+  if (!headers.has('Content-Disposition')) {
+    headers.set('Content-Disposition', 'inline; filename="Vachanamrut-Small-Link.pdf"');
+  }
+  headers.set('ETag', object.httpEtag);
+  headers.set('Accept-Ranges', 'bytes');
+  headers.set('Cache-Control', BOOK_CACHE_CONTROL);
+  headers.set('X-Content-Type-Options', 'nosniff');
+
+  if (!('body' in object)) {
+    return new Response(null, { status: 304, headers });
+  }
+
+  let status = 200;
+  if (rangeHeader && object.range && typeof object.range.offset === 'number' && typeof object.range.length === 'number') {
+    const { offset, length } = object.range;
+    const end = offset + length - 1;
+    headers.set('Content-Range', `bytes ${offset}-${end}/${object.size}`);
+    headers.set('Content-Length', String(length));
+    status = 206;
+  } else {
+    headers.set('Content-Length', String(object.size));
+  }
+
+  if (method === 'HEAD') {
+    await object.body?.cancel();
+    return new Response(null, { status, headers });
+  }
+
+  const response = new Response(object.body, { status, headers });
+  if (status === 200 && ctx?.waitUntil) {
+    ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}));
+  }
+  return response;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     try {
       const url = new URL(request.url);
       const { pathname } = url;
@@ -121,6 +192,10 @@ export default {
             headers: { 'Content-Type': 'text/plain; charset=utf-8' },
           })
         );
+      }
+
+      if ((method === 'GET' || method === 'HEAD') && pathname === BOOK_PDF_PATH) {
+        return await serveBookPdf(request, env, ctx);
       }
 
       // Static assets: /assets/user/*, /assets/admin/*, /assets/shared/*
