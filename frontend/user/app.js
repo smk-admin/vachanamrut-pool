@@ -1,5 +1,7 @@
 const GUJARATI_DIGITS = ['૦', '૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯'];
 const LANG_STORAGE_KEY = 'vachanamrut_lang';
+const SMK_STORAGE_KEY = 'vachanamrut_smk';
+const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
 
 const SECTION_EN_MAP = {
   'ગઢડા પ્રથમ': 'Gadhada Pratham',
@@ -12,21 +14,42 @@ const SECTION_EN_MAP = {
   'અમદાવાદ': 'Ahmedabad',
   'ગઢડા અંત્ય': 'Gadhada Antya',
 };
+const SECTIONS_GU = Object.keys(SECTION_EN_MAP);
 
 export const STRINGS_BY_LANG = {
   gu: {
     greeting: 'જય સ્વામિનારાયણ',
     pageTitle: 'શ્રી વચનામૃત',
+    heroAlt: 'શાસ્ત્રોના ગ્રંથો પાસે હસતા ઘનશ્યામ મહારાજ',
+    prerakLabel: 'પ્રેરક',
+    prerakName: 'પ.પૂ. સદ્. શ્રી જ્ઞાનજીવનદાસજી સ્વામી',
+    prerakPlace: '(કુંડળધામ)',
     pickButton: 'વચનામૃત નંબર મેળવો',
+    steps: ['નંબર', 'SMK-ID', 'વાંચન'],
+    drawingLead: 'આપનું વચનામૃત પસંદ થઈ રહ્યું છે…',
     resultLead: 'આપનું વચનામૃત',
     ackText: 'કૃપા કરીને આ વચનામૃત વાંચવા માટે સ્વીકારો.',
     smkLabel: 'આપનો SMK-ID દાખલ કરો',
+    smkSaved: 'આ ફોન પર સાચવેલું છે',
     acceptButton: 'સ્વીકારો',
-    readVachanamrutButton: 'વચનામૃત વાંચો',
-    pickAnotherButton: 'બીજું વચનામૃત મેળવો',
+    readVachanamrutButton: 'વાંચો',
+    shareButton: 'શેર કરો',
+    shareText: 'જય સ્વામિનારાયણ! હું "{pool}" પારાયણમાં વચનામૃત {title} વાંચું છું. આપ પણ જોડાઓ અને આપનું વચનામૃત મેળવો:',
+    pickAnotherButton: 'બીજું મેળવો',
     successGreeting: 'જય સ્વામિનારાયણ!',
-    successLine2Prefix: 'આપનું વચનામૃત',
-    successLine3: 'નોંધાઈ ગયું છે. કૃપા કરીને વાંચો.',
+    successNote: 'આપનું વચનામૃત નોંધાઈ ગયું છે. કૃપા કરીને વાંચો.',
+    community: {
+      titleActive: 'પારાયણની પ્રગતિ',
+      titleEnded: 'પારાયણનું પરિણામ',
+      ringTotal: '{total} માંથી',
+      taken: '{n} વચનામૃત લેવાયાં',
+      remaining: '{n} હજી બાકી',
+      devotees: '{n} ભક્તો જોડાયા',
+      devotee: '{n} ભક્ત જોડાયા',
+      first: 'પ્રથમ ભક્ત બનો',
+      round: 'રાઉન્ડ {n} ચાલુ છે',
+      ringLabel: '{total} માંથી {n} વચનામૃત લેવાયાં',
+    },
     errors: {
       invalidLink: 'આ લિંક માન્ય નથી. કૃપા કરીને સાચી લિંક ખોલો.',
       notStarted: 'આ સમૂહ હજી શરૂ થયો નથી. શરૂઆત: {start}',
@@ -41,16 +64,36 @@ export const STRINGS_BY_LANG = {
   en: {
     greeting: 'Jay Swaminarayan',
     pageTitle: 'Shri Vachanamrut',
+    heroAlt: 'Ghanshyam Maharaj smiling beside a stack of scriptures',
+    prerakLabel: 'Prerak (Inspirer)',
+    prerakName: 'Pa. Pu. Sad. Shree Gyanjivandasjiswami',
+    prerakPlace: '(Kundaldham)',
     pickButton: 'Get Vachanamrut Number',
+    steps: ['Number', 'SMK-ID', 'Read'],
+    drawingLead: 'Choosing your Vachanamrut…',
     resultLead: 'Your Vachanamrut',
     ackText: 'Please accept to read this Vachanamrut.',
     smkLabel: 'Enter your SMK-ID',
+    smkSaved: 'Saved on this phone',
     acceptButton: 'Accept',
-    readVachanamrutButton: 'Read Vachanamrut',
-    pickAnotherButton: 'Get Another Vachanamrut',
+    readVachanamrutButton: 'Read',
+    shareButton: 'Share',
+    shareText: 'Jay Swaminarayan! I am reading Vachanamrut {title} in the "{pool}" parayan. Join and get yours:',
+    pickAnotherButton: 'Get another',
     successGreeting: 'Jay Swaminarayan!',
-    successLine2Prefix: 'Your Vachanamrut',
-    successLine3: 'has been recorded. Please read it.',
+    successNote: 'Your Vachanamrut has been recorded. Please read it.',
+    community: {
+      titleActive: 'Parayan progress',
+      titleEnded: 'Parayan result',
+      ringTotal: 'of {total}',
+      taken: '{n} Vachanamruts taken',
+      remaining: '{n} still to be taken',
+      devotees: '{n} devotees joined',
+      devotee: '{n} devotee joined',
+      first: 'Be the first to join',
+      round: 'Round {n} in progress',
+      ringLabel: '{n} of {total} Vachanamruts taken',
+    },
     errors: {
       invalidLink: 'This link is invalid. Please open a valid link.',
       notStarted: 'This pool has not started yet. Starts: {start}',
@@ -94,6 +137,17 @@ export function formatVachanamrutTitle(title, number, lang = currentLang) {
   return title || toGujaratiNumber(number);
 }
 
+/**
+ * Split a formatted title such as "વડતાલ - ૧૪" / "Vadtal - 14" into its
+ * section name and number so the number can be set large on its own line.
+ */
+export function splitVachanamrutTitle(title, number, lang = currentLang) {
+  const formatted = formatVachanamrutTitle(title, number, lang);
+  const idx = formatted.lastIndexOf(' - ');
+  if (idx === -1) return { section: '', num: formatted };
+  return { section: formatted.slice(0, idx).trim(), num: formatted.slice(idx + 3).trim() };
+}
+
 export function formatPoolDate(isoString, timeZone, lang = 'gu') {
   const locale = lang === 'en' ? 'en-US' : 'gu-IN';
   try {
@@ -109,50 +163,105 @@ export function formatPoolDate(isoString, timeZone, lang = 'gu') {
 
 const slug = location.pathname.split('/')[2] || '';
 const STORAGE_KEY = slug ? `vachanamrut_pick_${slug}` : '';
+const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
+const $ = (id) => document.getElementById(id);
 const els = {
-  langGuBtn: document.getElementById('lang-gu-btn'),
-  langEnBtn: document.getElementById('lang-en-btn'),
-  greetingText: document.getElementById('greeting-text'),
-  pageTitle: document.getElementById('page-title'),
-  poolName: document.getElementById('pool-name'),
-  statusBanner: document.getElementById('status-banner'),
-  pickStage: document.getElementById('pick-stage'),
-  pickBtn: document.getElementById('pick-btn'),
-  resultCard: document.getElementById('result-card'),
-  resultLead: document.getElementById('result-lead'),
-  pickedNumber: document.getElementById('picked-number'),
-  ackText: document.getElementById('ack-text'),
-  smkForm: document.getElementById('smk-form'),
-  smkLabel: document.getElementById('smk-label'),
-  smkInput: document.getElementById('smk-input'),
-  formError: document.getElementById('form-error'),
-  acceptBtn: document.getElementById('accept-btn'),
-  successCard: document.getElementById('success-card'),
-  successMessage: document.getElementById('success-message'),
-  readVachanamrutBtn: document.getElementById('read-vachanamrut-btn'),
-  pickAnotherBtn: document.getElementById('pick-another-btn'),
+  langGuBtn: $('lang-gu-btn'),
+  langEnBtn: $('lang-en-btn'),
+  heroImg: $('hero-img'),
+  prerakPhoto: $('prerak-photo'),
+  poolName: $('pool-name'),
+  sheet: document.querySelector('.sheet'),
+  stepsList: $('steps'),
+  steps: Array.from(document.querySelectorAll('#steps .step')),
+  statusBanner: $('status-banner'),
+  pickStage: $('pick-stage'),
+  pickBtn: $('pick-btn'),
+  resultCard: $('result-card'),
+  resultLead: $('result-lead'),
+  resultPlate: $('result-plate'),
+  pickedSection: $('picked-section'),
+  pickedNumber: $('picked-number'),
+  ackText: $('ack-text'),
+  smkForm: $('smk-form'),
+  smkLabel: $('smk-label'),
+  smkInput: $('smk-input'),
+  smkSaved: $('smk-saved'),
+  formError: $('form-error'),
+  acceptBtn: $('accept-btn'),
+  successCard: $('success-card'),
+  successHeading: $('success-heading'),
+  successSection: $('success-section'),
+  successNumber: $('success-number'),
+  successMessage: $('success-message'),
+  readVachanamrutBtn: $('read-vachanamrut-btn'),
+  shareBtn: $('share-btn'),
+  pickAnotherBtn: $('pick-another-btn'),
+  community: $('community'),
+  communityTitle: $('community-title'),
+  ring: $('ring'),
+  ringFill: $('ring-fill'),
+  ringCount: $('ring-count'),
+  ringTotal: $('ring-total'),
+  statTaken: $('stat-taken'),
+  statDevotees: $('stat-devotees'),
+  statRound: $('stat-round'),
 };
 
-let currentLang = 'gu';
-try {
-  const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
-  if (savedLang === 'en' || savedLang === 'gu') {
-    currentLang = savedLang;
+function readStorage(store, key) {
+  try {
+    return store.getItem(key);
+  } catch {
+    return null;
   }
-} catch {
-  // Ignore storage access errors
 }
+
+function writeStorage(store, key, value) {
+  if (!key) return;
+  try {
+    if (value === null) store.removeItem(key);
+    else store.setItem(key, value);
+  } catch {
+    // Ignore storage access errors (private mode, disabled storage)
+  }
+}
+
+let currentLang = readStorage(localStorage, LANG_STORAGE_KEY) === 'en' ? 'en' : 'gu';
 
 let poolMeta = null;
 let currentPick = null;
 let lastConfirmed = null;
 let currentBanner = null;
 let currentFormError = null;
+let isDrawing = false;
 
 function t() {
   return STRINGS_BY_LANG[currentLang] || STRINGS_BY_LANG.gu;
 }
+
+function fmtNum(n) {
+  return currentLang === 'gu' ? toGujaratiNumber(n) : Number(n).toLocaleString('en-US');
+}
+
+function fill(template, values) {
+  return template.replace(/\{(\w+)\}/g, (_, k) => (k in values ? String(values[k]) : ''));
+}
+
+/** Render a template into an element, with the {n} value in bold. */
+function fillWithStrong(el, template, n) {
+  el.textContent = '';
+  const [before, after = ''] = template.split('{n}');
+  const strong = document.createElement('strong');
+  strong.textContent = fmtNum(n);
+  el.append(before, strong, after);
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// ---------------------------------------------------------------------------
+// Banners and errors
+// ---------------------------------------------------------------------------
 
 function resolveErrorMessage(key, data = null) {
   const strings = t();
@@ -197,29 +306,89 @@ function setButtonLoading(btn, loading) {
   btn.disabled = loading;
 }
 
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+
+function renderPlate(sectionEl, numberEl, item) {
+  const { section, num } = splitVachanamrutTitle(item.title, item.number, currentLang);
+  sectionEl.textContent = section;
+  numberEl.textContent = num;
+}
+
+function setStep(step) {
+  els.steps.forEach((el, i) => {
+    const n = i + 1;
+    el.classList.toggle('is-done', n < step);
+    el.classList.toggle('is-current', n === step);
+    if (n === step) el.setAttribute('aria-current', 'step');
+    else el.removeAttribute('aria-current');
+  });
+}
+
+function renderCommunity() {
+  const progress = poolMeta?.progress;
+  // Hide for upcoming pools, and for ended pools nobody joined (nothing to celebrate).
+  const available = Boolean(progress)
+    && poolMeta.status !== 'upcoming'
+    && !(poolMeta.status === 'ended' && !progress.readings);
+  els.community.classList.toggle('hidden', !available || Boolean(currentPick) || isDrawing);
+  if (!available) return;
+
+  const strings = t().community;
+  const ended = poolMeta.status === 'ended';
+  const total = progress.total || 262;
+  const taken = Math.min(progress.roundTaken || 0, total);
+  const devotees = progress.devotees || 0;
+
+  els.communityTitle.textContent = ended ? strings.titleEnded : strings.titleActive;
+  els.ringCount.textContent = fmtNum(taken);
+  els.ring.classList.toggle('is-empty', taken === 0);
+  els.ringTotal.textContent = fill(strings.ringTotal, { total: fmtNum(total) });
+  els.ring.setAttribute('aria-label', fill(strings.ringLabel, { n: fmtNum(taken), total: fmtNum(total) }));
+
+  if (ended) {
+    fillWithStrong(els.statTaken, strings.taken, progress.readings || 0);
+  } else {
+    fillWithStrong(els.statTaken, strings.remaining, total - taken);
+  }
+
+  if (devotees === 0 && !ended) {
+    els.statDevotees.textContent = strings.first;
+  } else {
+    fillWithStrong(els.statDevotees, devotees === 1 ? strings.devotee : strings.devotees, devotees);
+  }
+
+  const round = progress.round || 1;
+  els.statRound.classList.toggle('hidden', round <= 1);
+  if (round > 1) {
+    els.statRound.textContent = fill(strings.round, { n: fmtNum(round) });
+  }
+
+  // Set the ring on the next frame so the fill animates from its previous value.
+  const offset = RING_CIRCUMFERENCE * (1 - (total ? taken / total : 0));
+  requestAnimationFrame(() => {
+    els.ringFill.style.strokeDashoffset = String(offset);
+  });
+}
+
 function renderSuccessMessage() {
   if (!lastConfirmed) return;
   const strings = t();
-  const titleText = formatVachanamrutTitle(lastConfirmed.title, lastConfirmed.number, currentLang);
-  els.successMessage.innerHTML = '';
+  els.successHeading.textContent = '';
+  const smkSpan = document.createElement('span');
+  smkSpan.className = 'success-smk';
+  smkSpan.textContent = lastConfirmed.smkText;
+  els.successHeading.append(`${strings.successGreeting} `, smkSpan);
+  renderPlate(els.successSection, els.successNumber, lastConfirmed);
+  els.successMessage.textContent = strings.successNote;
+}
 
-  const line1 = document.createElement('span');
-  line1.className = 'success-line';
-  line1.textContent = `${strings.successGreeting} ${lastConfirmed.smkText}`;
-
-  const line2 = document.createElement('span');
-  line2.className = 'success-line';
-  line2.append(`${strings.successLine2Prefix} `);
-  const titleSpan = document.createElement('span');
-  titleSpan.className = 'success-title';
-  titleSpan.textContent = `"${titleText}"`;
-  line2.append(titleSpan);
-
-  const line3 = document.createElement('span');
-  line3.className = 'success-line';
-  line3.textContent = strings.successLine3;
-
-  els.successMessage.append(line1, line2, line3);
+function renderSavedSmkHint() {
+  const saved = readStorage(localStorage, SMK_STORAGE_KEY);
+  const matches = Boolean(saved) && els.smkInput.value.trim().toUpperCase() === saved;
+  els.smkSaved.textContent = t().smkSaved;
+  els.smkSaved.classList.toggle('hidden', !matches);
 }
 
 function applyLanguage() {
@@ -229,19 +398,27 @@ function applyLanguage() {
   els.langGuBtn.setAttribute('aria-pressed', String(currentLang === 'gu'));
   els.langEnBtn.setAttribute('aria-pressed', String(currentLang === 'en'));
 
-  els.greetingText.textContent = strings.greeting;
-  els.pageTitle.textContent = strings.pageTitle;
+  els.heroImg.alt = strings.heroAlt;
+  // The name is no longer shown on the page; keep it for screen readers.
+  els.prerakPhoto.alt = `${strings.prerakLabel}: ${strings.prerakName} ${strings.prerakPlace}`;
   document.title = poolMeta?.name
     ? `${poolMeta.name} — ${strings.pageTitle}`
     : `${strings.greeting} — ${strings.pageTitle}`;
 
   els.pickBtn.querySelector('.btn-label').textContent = strings.pickButton;
-  els.resultLead.textContent = strings.resultLead;
+  els.steps.forEach((el, i) => {
+    el.querySelector('.step-label').textContent = strings.steps[i];
+  });
+  els.resultLead.textContent = isDrawing ? strings.drawingLead : strings.resultLead;
   els.ackText.textContent = strings.ackText;
   els.smkLabel.textContent = strings.smkLabel;
   els.acceptBtn.querySelector('.btn-label').textContent = strings.acceptButton;
-  els.readVachanamrutBtn.textContent = strings.readVachanamrutButton;
-  els.pickAnotherBtn.textContent = strings.pickAnotherButton;
+  els.readVachanamrutBtn.querySelector('.btn-label').textContent = strings.readVachanamrutButton;
+  els.shareBtn.querySelector('.btn-label').textContent = strings.shareButton;
+  els.pickAnotherBtn.querySelector('.btn-label').textContent = strings.pickAnotherButton;
+
+  renderCommunity();
+  renderSavedSmkHint();
 
   if (currentBanner) {
     els.statusBanner.textContent = resolveErrorMessage(currentBanner.key, currentBanner.data);
@@ -249,8 +426,8 @@ function applyLanguage() {
   if (currentFormError) {
     els.formError.textContent = resolveErrorMessage(currentFormError.key, currentFormError.data);
   }
-  if (currentPick) {
-    els.pickedNumber.textContent = formatVachanamrutTitle(currentPick.title, currentPick.number, currentLang);
+  if (currentPick && !isDrawing) {
+    renderPlate(els.pickedSection, els.pickedNumber, currentPick);
   }
   if (lastConfirmed) {
     renderSuccessMessage();
@@ -261,30 +438,52 @@ function setLanguage(lang) {
   if (lang !== 'gu' && lang !== 'en') return;
   if (currentLang === lang) return;
   currentLang = lang;
-  try {
-    localStorage.setItem(LANG_STORAGE_KEY, lang);
-  } catch {
-    // Ignore storage access errors
-  }
+  writeStorage(localStorage, LANG_STORAGE_KEY, lang);
   applyLanguage();
 }
 
 els.langGuBtn.addEventListener('click', () => setLanguage('gu'));
 els.langEnBtn.addEventListener('click', () => setLanguage('en'));
 
+// ---------------------------------------------------------------------------
+// Loading the pool
+// ---------------------------------------------------------------------------
+
+function fetchPool() {
+  return fetch(`/api/p/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+}
+
+async function refreshProgress() {
+  try {
+    const res = await fetchPool();
+    if (!res.ok) return;
+    poolMeta = await res.json();
+    renderCommunity();
+  } catch {
+    // Progress is a nicety; ignore refresh failures.
+  }
+}
+
+function showClosedState() {
+  els.pickStage.classList.add('hidden');
+  els.stepsList.classList.add('hidden');
+  els.sheet.classList.add('is-closed');
+}
+
 async function init() {
   applyLanguage();
+  setStep(1);
 
   if (!slug) {
-    els.pickStage.classList.add('hidden');
+    showClosedState();
     showBanner('invalidLink', 'error');
     return;
   }
 
   try {
-    const res = await fetch(`/api/p/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+    const res = await fetchPool();
     if (res.status === 404) {
-      els.pickStage.classList.add('hidden');
+      showClosedState();
       showBanner('invalidLink', 'error');
       return;
     }
@@ -299,64 +498,148 @@ async function init() {
 
     if (poolMeta.status === 'upcoming') {
       showBanner('notStarted', 'warn', { startsAt: poolMeta.startsAt });
-      els.pickBtn.disabled = true;
+      showClosedState();
+      renderCommunity();
       return;
     }
 
     if (poolMeta.status === 'ended') {
       showBanner('ended', 'warn');
-      els.pickBtn.disabled = true;
+      showClosedState();
+      renderCommunity();
       return;
     }
 
     hideBanner();
     els.pickBtn.disabled = false;
 
-    const saved = STORAGE_KEY ? sessionStorage.getItem(STORAGE_KEY) : null;
+    const saved = STORAGE_KEY ? readStorage(sessionStorage, STORAGE_KEY) : null;
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.token && parsed.number) {
-          showPickedState(parsed);
+          showPickedState(parsed, { animate: false });
         }
       } catch {
-        sessionStorage.removeItem(STORAGE_KEY);
+        writeStorage(sessionStorage, STORAGE_KEY, null);
       }
     }
+    renderCommunity();
   } catch {
     showBanner('network', 'error');
   }
 }
 
-function resetToPickStage() {
-  if (STORAGE_KEY) {
-    sessionStorage.removeItem(STORAGE_KEY);
-  }
-  currentPick = null;
-  lastConfirmed = null;
-  els.resultCard.classList.add('hidden');
-  els.smkForm.classList.add('hidden');
-  els.smkInput.value = '';
-  hideFormError();
-  setButtonLoading(els.acceptBtn, false);
-  els.acceptBtn.disabled = true;
+// ---------------------------------------------------------------------------
+// Step 1 → 2: draw a number, with a short shuffle-and-settle reveal
+// ---------------------------------------------------------------------------
 
-  els.successCard.classList.add('hidden');
-  els.successMessage.innerHTML = '';
-
-  hideBanner();
-  setButtonLoading(els.pickBtn, false);
-  els.pickStage.classList.remove('hidden');
-  els.pickBtn.focus();
+function showRandomPlate() {
+  const sectionGu = SECTIONS_GU[Math.floor(Math.random() * SECTIONS_GU.length)];
+  const n = 1 + Math.floor(Math.random() * 78);
+  els.pickedSection.textContent = currentLang === 'en' ? SECTION_EN_MAP[sectionGu] : sectionGu;
+  els.pickedNumber.textContent = fmtNum(n);
 }
 
-function showPickedState(pick) {
+function scatterPetals(container) {
+  if (prefersReducedMotion) return;
+  // Pearls and gold flecks from His jewellery, a few sky-blue petals from His turban.
+  const kinds = [
+    { cls: 'is-pearl' },
+    { cls: '', color: '#CB995D' },
+    { cls: 'is-pearl' },
+    { cls: 'is-leaf', color: '#7FB0BC' },
+    { cls: '', color: '#E2BC7E' },
+  ];
+  const count = 16;
+  for (let i = 0; i < count; i += 1) {
+    const kind = kinds[i % kinds.length];
+    const petal = document.createElement('span');
+    petal.className = `petal ${kind.cls}`.trim();
+    petal.setAttribute('aria-hidden', 'true');
+    const angle = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+    const dist = 70 + Math.random() * 60;
+    petal.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+    petal.style.setProperty('--dy', `${Math.sin(angle) * dist * 0.7 + 20}px`);
+    petal.style.setProperty('--rot', `${Math.round(Math.random() * 360)}deg`);
+    if (kind.color) petal.style.setProperty('--petal-color', kind.color);
+    petal.style.animationDelay = `${Math.round(Math.random() * 80)}ms`;
+    container.append(petal);
+    petal.addEventListener('animationend', () => petal.remove(), { once: true });
+  }
+}
+
+function startDrawing() {
+  isDrawing = true;
+  els.pickStage.classList.add('hidden');
+  els.community.classList.add('hidden');
+  els.resultLead.textContent = t().drawingLead;
+  els.resultCard.classList.add('is-drawing');
+  els.resultCard.classList.remove('hidden');
+  els.resultPlate.classList.remove('is-landed');
+  els.resultPlate.classList.add('is-shuffling');
+  els.smkForm.classList.add('hidden');
+  showRandomPlate();
+}
+
+function stopDrawingWithError() {
+  isDrawing = false;
+  els.resultCard.classList.add('hidden');
+  els.resultCard.classList.remove('is-drawing');
+  els.resultPlate.classList.remove('is-shuffling');
+  els.pickStage.classList.remove('hidden');
+  renderCommunity();
+}
+
+async function settleOn(pick) {
+  // Slow down over a few final ticks, then land on the real number.
+  for (const delay of [110, 160, 230, 320]) {
+    showRandomPlate();
+    await wait(delay);
+  }
+  isDrawing = false;
+  showPickedState(pick, { animate: true });
+}
+
+function prefillSmk() {
+  const saved = readStorage(localStorage, SMK_STORAGE_KEY);
+  if (saved && !els.smkInput.value) {
+    els.smkInput.value = saved;
+  }
+  const trimmed = els.smkInput.value.trim();
+  els.acceptBtn.disabled = trimmed.length < 1 || trimmed.length > 32;
+  renderSavedSmkHint();
+  return Boolean(saved);
+}
+
+function showPickedState(pick, { animate = false } = {}) {
   currentPick = pick;
   els.pickStage.classList.add('hidden');
-  els.pickedNumber.textContent = formatVachanamrutTitle(pick.title, pick.number, currentLang);
-  els.resultCard.classList.remove('hidden');
+  els.community.classList.add('hidden');
+  els.resultLead.textContent = t().resultLead;
+  renderPlate(els.pickedSection, els.pickedNumber, pick);
+  setStep(2);
+
+  els.resultPlate.classList.remove('is-shuffling', 'is-landed');
+  els.resultCard.classList.remove('hidden', 'is-drawing');
+  void els.resultPlate.offsetWidth; // restart the landing animation
+  els.resultPlate.classList.add('is-landed');
+  if (animate) scatterPetals(els.resultPlate);
+
+  const hasSaved = prefillSmk();
   els.smkForm.classList.remove('hidden');
-  els.smkInput.focus();
+  const focusInput = () => {
+    if (!hasSaved) els.smkInput.focus({ preventScroll: true });
+  };
+  if (animate && !prefersReducedMotion) {
+    els.smkForm.classList.add('is-waiting');
+    setTimeout(() => {
+      els.smkForm.classList.remove('is-waiting');
+      focusInput();
+    }, 450);
+  } else {
+    focusInput();
+  }
 }
 
 function mapApiError(data, status) {
@@ -379,35 +662,54 @@ function mapApiError(data, status) {
 }
 
 els.pickBtn.addEventListener('click', async () => {
+  if (isDrawing) return;
   hideBanner();
   setButtonLoading(els.pickBtn, true);
 
+  let shuffleTimer = null;
+  if (!prefersReducedMotion) {
+    startDrawing();
+    shuffleTimer = setInterval(showRandomPlate, 70);
+  }
+
   try {
-    const res = await fetch(`/api/p/${encodeURIComponent(slug)}/pick`, {
-      method: 'POST',
-      cache: 'no-store',
-    });
+    const [res] = await Promise.all([
+      fetch(`/api/p/${encodeURIComponent(slug)}/pick`, { method: 'POST', cache: 'no-store' }),
+      wait(prefersReducedMotion ? 0 : 900),
+    ]);
     const data = await res.json().catch(() => ({}));
+    clearInterval(shuffleTimer);
 
     if (!res.ok) {
       const mapped = mapApiError(data, res.status);
+      stopDrawingWithError();
       showBanner(mapped.key, mapped.retryable ? 'error' : 'warn', mapped.data);
       setButtonLoading(els.pickBtn, false);
       if (!mapped.retryable) {
         els.pickBtn.disabled = true;
+        showClosedState();
       }
       return;
     }
 
-    if (STORAGE_KEY) {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    writeStorage(sessionStorage, STORAGE_KEY, JSON.stringify(data));
+    setButtonLoading(els.pickBtn, false);
+    if (prefersReducedMotion) {
+      showPickedState(data, { animate: false });
+    } else {
+      await settleOn(data);
     }
-    showPickedState(data);
   } catch {
+    clearInterval(shuffleTimer);
+    stopDrawingWithError();
     showBanner('network', 'error');
     setButtonLoading(els.pickBtn, false);
   }
 });
+
+// ---------------------------------------------------------------------------
+// Step 2 → 3: confirm with SMK-ID
+// ---------------------------------------------------------------------------
 
 els.smkInput.addEventListener('input', () => {
   const cleaned = els.smkInput.value.toUpperCase();
@@ -416,6 +718,7 @@ els.smkInput.addEventListener('input', () => {
   }
   const trimmed = cleaned.trim();
   hideFormError();
+  renderSavedSmkHint();
   els.acceptBtn.disabled = trimmed.length < 1 || trimmed.length > 32;
 });
 
@@ -455,9 +758,9 @@ els.smkForm.addEventListener('submit', async (e) => {
       return;
     }
 
-    if (STORAGE_KEY) {
-      sessionStorage.removeItem(STORAGE_KEY);
-    }
+    writeStorage(sessionStorage, STORAGE_KEY, null);
+    writeStorage(localStorage, SMK_STORAGE_KEY, data.smk || smk);
+
     currentPick = null;
     els.resultCard.classList.add('hidden');
     els.smkForm.classList.add('hidden');
@@ -472,12 +775,63 @@ els.smkForm.addEventListener('submit', async (e) => {
       smkText: data.smk || smk,
     };
     renderSuccessMessage();
+    setStep(3);
     els.successCard.classList.remove('hidden');
+    renderCommunity();
+    refreshProgress();
   } catch {
     showFormError('network');
     setButtonLoading(els.acceptBtn, false);
   }
 });
+
+// ---------------------------------------------------------------------------
+// After confirming: share, or pick another
+// ---------------------------------------------------------------------------
+
+els.shareBtn.addEventListener('click', async () => {
+  const url = `${location.origin}/p/${slug}`;
+  const titleText = lastConfirmed
+    ? formatVachanamrutTitle(lastConfirmed.title, lastConfirmed.number, currentLang)
+    : '';
+  const text = fill(t().shareText, { pool: poolMeta?.name || '', title: titleText });
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: poolMeta?.name || t().pageTitle, text, url });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      // Otherwise fall through to WhatsApp
+    }
+  }
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
+  window.open(waUrl, '_blank', 'noopener,noreferrer');
+});
+
+function resetToPickStage() {
+  writeStorage(sessionStorage, STORAGE_KEY, null);
+  currentPick = null;
+  lastConfirmed = null;
+  isDrawing = false;
+  els.resultCard.classList.add('hidden');
+  els.resultPlate.classList.remove('is-landed', 'is-shuffling');
+  els.smkForm.classList.add('hidden');
+  els.smkInput.value = '';
+  hideFormError();
+  setButtonLoading(els.acceptBtn, false);
+  els.acceptBtn.disabled = true;
+
+  els.successCard.classList.add('hidden');
+  els.successMessage.textContent = '';
+  setStep(1);
+
+  hideBanner();
+  setButtonLoading(els.pickBtn, false);
+  els.pickStage.classList.remove('hidden');
+  renderCommunity();
+  els.pickBtn.focus({ preventScroll: true });
+}
 
 els.pickAnotherBtn.addEventListener('click', () => {
   resetToPickStage();

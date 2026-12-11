@@ -1,4 +1,4 @@
-import { getTitle } from '../data.js';
+import { getTitle, TOTAL } from '../data.js';
 import { withClient, withTransaction } from '../db.js';
 import { badRequest, conflict, json, notFound } from '../lib/http.js';
 import { confirmAssignment, getPoolWindowStatus, pickNumber } from '../lib/pool.js';
@@ -8,10 +8,29 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export async function handleGetPool(request, env, slug) {
   const result = await withClient(env, async (client, schema) => {
+    // One round trip: pool metadata plus aggregate progress for the public page.
+    // Only counts are returned; no SMK-IDs leave the database here.
     const { rows } = await client.query(
-      `SELECT name, timezone, starts_at, ends_at, ended_early, now() AS db_now
-       FROM ${schema}.pools
-       WHERE slug = $1`,
+      `SELECT
+         p.name, p.timezone, p.starts_at, p.ends_at, p.ended_early, now() AS db_now,
+         COALESCE(s.readings, 0)::int AS readings,
+         COALESCE(s.devotees, 0)::int AS devotees,
+         COALESCE(s.round, 1)::int AS round,
+         COALESCE(r.taken, 0)::int AS round_taken
+       FROM ${schema}.pools p
+       LEFT JOIN LATERAL (
+         SELECT COUNT(*) AS readings,
+                COUNT(DISTINCT smk_id) AS devotees,
+                MAX(cycle) AS round
+         FROM ${schema}.assignments a
+         WHERE a.pool_id = p.id AND a.status = 'confirmed'
+       ) s ON true
+       LEFT JOIN LATERAL (
+         SELECT COUNT(*) AS taken
+         FROM ${schema}.assignments a
+         WHERE a.pool_id = p.id AND a.status = 'confirmed' AND a.cycle = s.round
+       ) r ON true
+       WHERE p.slug = $1`,
       [slug]
     );
     if (rows.length === 0) return null;
@@ -22,6 +41,13 @@ export async function handleGetPool(request, env, slug) {
       startsAt: new Date(pool.starts_at).toISOString(),
       endsAt: new Date(pool.ends_at).toISOString(),
       timezone: pool.timezone,
+      progress: {
+        total: TOTAL,
+        round: pool.round,
+        roundTaken: pool.round_taken,
+        readings: pool.readings,
+        devotees: pool.devotees,
+      },
     };
   });
 
