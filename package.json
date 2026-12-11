@@ -4,6 +4,7 @@
   "private": true,
   "description": "Samuh Parayan: group Vachanamrut reading app",
   "scripts": {
+		"install": "cd backend && npm install",
     "dev": "npm --prefix backend run dev",
     "build": "npm --prefix backend run build",
     "build:prod": "npm --prefix backend run build:prod",
