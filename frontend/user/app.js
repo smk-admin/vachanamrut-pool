@@ -804,7 +804,7 @@ els.shareBtn.addEventListener('click', async () => {
   window.open(waUrl, '_blank', 'noopener,noreferrer');
 });
 
-function resetToPickStage() {
+function resetToPickStage({ skipToSmkEntry = false } = {}) {
   writeStorage(sessionStorage, STORAGE_KEY, null);
   restoredPick = null;
   currentPick = null;
@@ -824,13 +824,17 @@ function resetToPickStage() {
 
   hideBanner();
   els.pickBtn.disabled = false;
-  els.pickStage.classList.remove('hidden');
+  if (skipToSmkEntry) {
+    showSmkEntry();
+  } else {
+    els.pickStage.classList.remove('hidden');
+    els.pickBtn.focus({ preventScroll: true });
+  }
   renderCommunity();
-  els.pickBtn.focus({ preventScroll: true });
 }
 
 els.pickAnotherBtn.addEventListener('click', () => {
-  resetToPickStage();
+  resetToPickStage({ skipToSmkEntry: true });
 });
 
 init();
