@@ -341,7 +341,7 @@ export async function handleArchivePool(request, env, poolId) {
 
   if (outcome.kind === 'not_found') return notFound();
   if (outcome.kind === 'not_ended') {
-    return conflict('Only closed (ended) pools can be archived', 'POOL_NOT_ENDED', {
+    return conflict('Only closed (ended) parayans can be archived', 'POOL_NOT_ENDED', {
       status: outcome.status,
     });
   }

@@ -1,344 +1,420 @@
-body {
-  font-family: var(--font-gu-body);
-  font-size: 18px;
-  color: var(--ink);
-}
+/* ==========================================================================
+   Public pool page
+   Palette taken from the Ghanshyam Maharaj library painting: aged parchment,
+   walnut leather bindings, gold embroidery, and the sky blue of His turban.
+   Scoped to body.user-page so the shared theme (admin, 404) is untouched.
+   ========================================================================== */
 
-html[lang="en"] body {
-  font-family: var(--font-en);
-}
+.user-page {
+  --parchment: #F3EADB;
+  --parchment-deep: #E6D6BD;
+  --paper: #FFFBF4;
+  --walnut: #5F3A1E;
+  --walnut-deep: #2E1F14;
+  --toffee: #8A5A2E;
+  --toffee-hover: #714822;
+  --gold: #CB995D;
+  --gold-line: #C9A26B;
+  --gold-light: #EBD2A6;
+  --sky: #669CA9;
+  --sky-deep: #3E7684;
+  --sky-tint: #E3EEF0;
+  --ink: #3A2617;
+  --ink-soft: #77604A;
+  --rule: #E9DCC8;
+  --ok: #3E7684;
 
-html[lang="en"] .gu-title,
-html[lang="en"] .picked-title,
-html[lang="en"] .success-title {
-  font-family: var(--font-en);
-}
+  --font-ui: 'Hind Vadodara', 'Noto Sans Gujarati', 'Shruti', system-ui, sans-serif;
+  --font-display-gu: 'Noto Serif Gujarati', 'Hind Vadodara', Georgia, serif;
+  --font-display-en: 'Noto Serif', Georgia, 'Times New Roman', serif;
 
-html[lang="en"] .pick-btn,
-html[lang="en"] .accept-btn,
-html[lang="en"] .read-vachanamrut-btn,
-html[lang="en"] .pick-another-btn {
-  font-family: var(--font-en);
-}
-
-.user-shell {
+  margin: 0;
   min-height: 100dvh;
+  background-color: var(--parchment);
+  background-image:
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 251, 244, 0.7), rgba(255, 251, 244, 0) 70%),
+    radial-gradient(80% 50% at 50% 100%, rgba(203, 153, 93, 0.12), rgba(203, 153, 93, 0) 70%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
+   Layout: image on top (phone), image beside the content (desktop)
+   -------------------------------------------------------------------------- */
+
+.layout {
+  position: relative;
+  min-height: 100dvh;
+}
+
+.hero {
+  position: relative;
+  margin: 0;
+  height: clamp(210px, 58vw, 330px);
+  overflow: hidden;
+  background: #8E6E4C;
+}
+
+.hero-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 22% 0%;
+}
+
+/* Soft fade from the painting into the parchment page */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40%;
+  background: linear-gradient(180deg, rgba(243, 234, 219, 0) 0%, rgba(243, 234, 219, 0.75) 60%, var(--parchment) 100%);
+  pointer-events: none;
+}
+
+.hero-bar {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 1rem;
-}
-
-.user-card {
-  width: 100%;
-  max-width: 480px;
-  padding: 1.5rem 1.35rem;
-  text-align: center;
+  justify-content: flex-end;
+  padding: max(0.85rem, env(safe-area-inset-top)) 0.9rem 0;
 }
 
 .lang-toggle {
-  position: absolute;
-  top: 0.9rem;
-  right: 0.9rem;
-  z-index: 2;
   display: inline-flex;
-  padding: 2px;
+  margin-left: auto;
+  padding: 3px;
   border-radius: 999px;
-  background: var(--sandal);
-  border: 1.5px solid var(--border-gold);
+  background: rgba(46, 31, 20, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .lang-btn {
   border: 0;
   background: transparent;
-  color: var(--ink-muted);
-  font-family: var(--font-en);
-  font-size: 0.78rem;
-  font-weight: 700;
+  color: rgba(255, 251, 244, 0.85);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
   line-height: 1;
-  padding: 0.38rem 0.62rem;
+  padding: 0.5rem 0.8rem 0.42rem;
   border-radius: 999px;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.lang-btn[data-lang="gu"] {
-  font-family: var(--font-gu-body);
-}
-
-.lang-btn[aria-pressed="true"] {
-  background: var(--saffron);
+.lang-btn:hover {
   color: #FFFFFF;
 }
 
-.user-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
+.lang-btn[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--walnut);
 }
 
-.greeting-text {
-  margin: 0.25rem 0 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--kesari-deep);
+.lang-btn:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
 }
 
-.gu-title {
-  margin: 0;
-  font-family: var(--font-gu-heading);
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--maroon);
-  line-height: 1.25;
+.content {
+  padding: 0 0 1.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   Event title, lifted onto the bottom of the painting
+   -------------------------------------------------------------------------- */
+
+.masthead {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  margin: -2.4rem auto 0;
+  padding: 0 1rem;
+  text-align: center;
 }
 
 .pool-name {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  min-height: 1.4em;
+  min-height: 1.3em;
+  font-family: var(--font-ui);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--walnut);
+  text-wrap: balance;
 }
 
-.user-card .divider-gold {
-  margin: 0.75rem auto;
+/* Prerak's photo floats on the painting: bottom right on phones, above the title */
+.prerak {
+  position: absolute;
+  z-index: 2;
+  right: 0.9rem;
+  bottom: 2.9rem;
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 6px 12px rgba(46, 31, 20, 0.32));
 }
+
+.prerak-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Sheet
+   -------------------------------------------------------------------------- */
+
+.sheet {
+  position: relative;
+  max-width: 440px;
+  margin: 0.75rem auto 0;
+  padding: 1.1rem 1.15rem 1.2rem;
+  background: var(--paper);
+  border: 1px solid rgba(201, 162, 107, 0.35);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(46, 31, 20, 0.05), 0 16px 40px rgba(95, 58, 30, 0.12);
+}
+
+@media (max-width: 479px) {
+  .sheet {
+    margin-left: 0.85rem;
+    margin-right: 0.85rem;
+  }
+}
+
+/* Steps: the flow is a real sequence, so number it. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  counter-increment: step;
+}
+
+.step::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: calc(-50% + 16px);
+  right: calc(50% + 16px);
+  height: 2px;
+  background: var(--rule);
+  transition: background-color 0.3s ease;
+}
+
+.step:first-child::before {
+  display: none;
+}
+
+.step-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--rule);
+  background: var(--paper);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-soft);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.step-dot::after {
+  content: counter(step);
+}
+
+.step.is-current {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.step.is-current .step-dot {
+  border-color: var(--sky-deep);
+  background: var(--sky-tint);
+  color: var(--sky-deep);
+}
+
+.step.is-done .step-dot {
+  border-color: var(--walnut);
+  background: var(--walnut);
+  color: var(--paper);
+}
+
+.step.is-done::before,
+.step.is-current::before {
+  background: var(--walnut);
+}
+
+/* --------------------------------------------------------------------------
+   Status banner
+   -------------------------------------------------------------------------- */
 
 .status-banner {
-  margin: 0.75rem 0;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.45;
-  border: 1px solid transparent;
+  margin: 0 0 0.9rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: 10px;
+  border-left: 4px solid transparent;
+  font-size: 0.97rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.sheet.is-closed .status-banner {
+  margin-bottom: 0;
 }
 
 .status-info {
-  background: var(--sandal);
+  background: var(--sky-tint);
+  border-left-color: var(--sky);
   color: var(--ink);
-  border-color: var(--border-gold);
 }
 
 .status-warn {
-  background: #FFF3D6;
-  color: var(--maroon);
-  border-color: var(--gold);
+  background: #FBF1DF;
+  border-left-color: var(--gold);
+  color: #5A3D12;
 }
 
 .status-error {
-  background: #FDECEC;
-  color: #7A1F1F;
-  border-color: rgba(122, 31, 31, 0.35);
+  background: #FBECEA;
+  border-left-color: #A8433A;
+  color: #6E2620;
 }
 
-.pick-stage {
-  margin: 1.1rem 0 0.35rem;
-}
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
 
-.pick-btn {
-  width: 100%;
-  min-height: 60px;
-  font-family: var(--font-gu-body);
-  font-size: 1.15rem;
-  letter-spacing: 0.01em;
-}
-
-.result-card {
-  margin-top: 0.65rem;
-}
-
-.result-lead {
-  margin: 0 0 0.5rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--maroon);
-}
-
-.number-banner {
-  display: flex;
+.btn-primary,
+.btn-secondary,
+.btn-text {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
   width: 100%;
-  padding: 0.85rem 1.1rem;
-  margin: 0 auto 0.65rem;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #FFFDF8 0%, var(--sandal) 100%);
-  border: 2px solid var(--gold);
-  box-shadow: 0 4px 14px rgba(122, 31, 31, 0.1);
-}
-
-.banner-icon {
-  font-size: 1.35rem;
-  line-height: 1;
-}
-
-.picked-title {
-  font-family: var(--font-gu-heading);
-  font-size: 1.65rem;
-  font-weight: 700;
-  color: var(--maroon);
-  line-height: 1.25;
-}
-
-.ack-text {
-  margin: 0;
-  font-size: 0.98rem;
-  color: var(--ink);
-}
-
-.smk-form {
-  margin-top: 0.85rem;
-  padding-top: 0.85rem;
-  border-top: 1px dashed var(--border-gold);
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  text-align: center;
-}
-
-.smk-label {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--maroon);
-}
-
-#smk-input {
-  width: 100%;
-  min-height: 48px;
-  padding: 0.55rem 0.9rem;
-  font-family: var(--font-en);
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-align: center;
-  text-transform: uppercase;
-  color: var(--maroon);
-  background: #FFFFFF;
-  border: 2px solid var(--gold);
+  min-height: 50px;
+  padding: 0.75rem 1.25rem 0.65rem;
   border-radius: 12px;
-}
-
-#smk-input:focus {
-  outline: none;
-  border-color: var(--saffron);
-  box-shadow: 0 0 0 3px rgba(232, 115, 26, 0.22);
-}
-
-.form-error {
-  margin: 0.2rem 0 0;
-  font-size: 0.95rem;
+  font-family: var(--font-ui);
+  font-size: 1.08rem;
   font-weight: 600;
-  color: #7A1F1F;
-}
-
-.accept-btn {
-  width: 100%;
-  min-height: 48px;
-  margin-top: 0.35rem;
-  font-family: var(--font-gu-body);
-  font-size: 1.1rem;
-}
-
-.success-card {
-  margin-top: 0.9rem;
-  padding: 1.25rem 1rem;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #FFF7E4 0%, var(--sandal) 100%);
-  border: 1.5px solid var(--gold);
-}
-
-.success-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 0.6rem;
-  border-radius: 50%;
-  background: var(--saffron);
-  color: #FFFFFF;
-  font-size: 1.35rem;
-}
-
-.success-message {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 1.12rem;
-  font-weight: 700;
-  color: var(--maroon);
-  line-height: 1.5;
-}
-
-.success-line {
-  display: block;
-}
-
-.success-title {
-  display: inline;
-  font-family: var(--font-gu-heading);
-  font-size: 1.25rem;
-  color: var(--kesari-deep);
-}
-
-.success-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  margin-top: 1.1rem;
-}
-
-.read-vachanamrut-btn {
-  width: 100%;
-  min-height: 48px;
-  font-family: var(--font-gu-body);
-  font-size: 1.05rem;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
-}
-
-.btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 48px;
-  padding: 0.75rem 1.4rem;
-  border-radius: var(--radius-btn);
-  border: 2px solid var(--gold);
-  background: var(--surface);
-  color: var(--maroon);
-  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.12s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
-.btn-outline:hover:not(:disabled) {
-  background: #FFF3DA;
-  transform: translateY(-1px);
+.btn-primary {
+  border: 0;
+  background: linear-gradient(180deg, #96643A 0%, var(--toffee) 100%);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 16px rgba(95, 58, 30, 0.25);
 }
 
-.btn-outline:active:not(:disabled) {
-  transform: translateY(0);
+.btn-primary:hover:not(:disabled) {
+  background: var(--toffee-hover);
 }
 
-.pick-another-btn {
-  width: 100%;
-  font-family: var(--font-gu-body);
-  font-size: 1.02rem;
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn-primary:disabled {
+  background: #E6DACA;
+  color: #8E7B68;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  border: 1.5px solid var(--rule);
+  background: var(--paper);
+  color: var(--walnut);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--sky);
+  background: var(--sky-tint);
+}
+
+.btn-text {
+  min-height: 40px;
+  padding: 0.35rem 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 4px;
+}
+
+.btn-text:hover {
+  color: var(--walnut);
+  text-decoration-color: currentColor;
+}
+
+.btn-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: var(--sky-deep);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-text:focus-visible {
+  outline: 3px solid var(--sky-deep);
+  outline-offset: 3px;
 }
 
 .spinner {
-  width: 1.1em;
-  height: 1.1em;
-  border: 2.5px solid rgba(255, 255, 255, 0.4);
+  width: 1.05em;
+  height: 1.05em;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
   border-top-color: #FFFFFF;
   border-radius: 50%;
   animation: spin 0.75s linear infinite;
+}
+
+.btn-primary:disabled .spinner {
+  border-color: rgba(95, 58, 30, 0.2);
+  border-top-color: var(--walnut);
 }
 
 @keyframes spin {
@@ -347,8 +423,632 @@ html[lang="en"] .pick-another-btn {
   }
 }
 
-@media (min-width: 600px) {
-  .user-card {
-    padding: 1.75rem 2rem;
+/* --------------------------------------------------------------------------
+   Start button
+   -------------------------------------------------------------------------- */
+
+.pick-stage {
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   The title plate and its reveal
+   -------------------------------------------------------------------------- */
+
+.result-card,
+.success-card {
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.title-plate {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.6rem;
+  padding: 0.7rem 0.75rem 0.55rem;
+  border-top: 1px solid var(--gold-line);
+  border-bottom: 1px solid var(--gold-line);
+  isolation: isolate;
+}
+
+.title-plate::before,
+.title-plate::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.title-plate::before {
+  top: 0;
+}
+
+.title-plate::after {
+  top: 100%;
+}
+
+/* Halo: soft light with faint rays, like the light behind Him in the painting */
+.plate-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 240px;
+  height: 240px;
+  margin: -120px 0 0 -120px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgba(255, 244, 220, 0.95), rgba(235, 210, 166, 0.55) 45%, rgba(235, 210, 166, 0) 100%),
+    repeating-conic-gradient(from 0deg, rgba(203, 153, 93, 0.22) 0deg 1.2deg, rgba(203, 153, 93, 0) 1.2deg 9deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+}
+
+.plate-section,
+.plate-number {
+  font-family: var(--font-display-gu);
+  font-size: clamp(1.7rem, 4vw, 2rem);
+  line-height: 1.25;
+}
+
+.plate-section {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.plate-number {
+  display: inline-block;
+  min-width: 2ch;
+  font-weight: 700;
+  color: var(--walnut);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.plate-section:empty {
+  display: none;
+}
+
+.title-plate.is-shuffling .plate-section,
+.title-plate.is-shuffling .plate-number {
+  color: #BFAE9A;
+}
+
+.title-plate.is-landed .plate-number {
+  animation: land 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.title-plate.is-landed .plate-section {
+  animation: fade-in 0.4s ease-out both;
+}
+
+.title-plate.is-landed .plate-glow {
+  animation: bloom 1.8s ease-out both, turn 60s linear infinite;
+}
+
+@keyframes land {
+  from { transform: scale(1.25); }
+  to { transform: scale(1); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+
+@keyframes bloom {
+  0% { opacity: 0; transform: scale(0.6); }
+  30% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0.7; transform: scale(1); }
+}
+
+@keyframes turn {
+  to { rotate: 360deg; }
+}
+
+/* Pearls, gold flecks and a few sky-blue petals, scattered when the number lands */
+.petal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--petal-color, var(--gold));
+  pointer-events: none;
+  animation: petal 1.15s cubic-bezier(0.15, 0.7, 0.35, 1) forwards;
+}
+
+.petal.is-pearl {
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0 18%, #F4EADB 45%, #D8C6AC 100%);
+  box-shadow: 0 1px 2px rgba(95, 58, 30, 0.25);
+}
+
+.petal.is-leaf {
+  width: 9px;
+  height: 14px;
+  margin: -7px 0 0 -4.5px;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+}
+
+@keyframes petal {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
+  15% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1);
+  }
+}
+
+.ack-text {
+  margin: 0.6rem 0 0;
+  font-size: 0.97rem;
+  color: var(--ink-soft);
+}
+
+.result-card .ack-text {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.result-card.is-drawing .ack-text {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   SMK-ID form
+   -------------------------------------------------------------------------- */
+
+.smk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  text-align: left;
+}
+
+.smk-label {
+  font-size: 0.97rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+#smk-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0.5rem 1rem;
+  font-family: var(--font-ui);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: #FFFFFF;
+  border: 1.5px solid #D6C6B0;
+  border-radius: 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#smk-input:focus {
+  outline: none;
+  border-color: var(--sky-deep);
+  box-shadow: 0 0 0 4px var(--sky-tint);
+}
+
+.form-error {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #A8433A;
+}
+
+.accept-btn {
+  margin-top: 0.3rem;
+}
+
+/* --------------------------------------------------------------------------
+   Step 3: confirmed
+   -------------------------------------------------------------------------- */
+
+.success-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.35rem;
+  border-radius: 50%;
+  background: var(--sky-tint);
+  box-shadow: 0 0 0 6px rgba(102, 156, 169, 0.12);
+}
+
+.success-check svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+}
+
+.success-card:not(.hidden) .success-check {
+  animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.success-card:not(.hidden) .success-check svg {
+  animation: draw 0.4s 0.2s ease-out both;
+}
+
+@keyframes pop {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+.success-heading {
+  margin: 0 0 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.success-smk {
+  font-weight: 700;
+  color: var(--walnut);
+  letter-spacing: 0.04em;
+}
+
+.success-message {
+  margin: 0.6rem 0 0;
+  font-size: 0.97rem;
+  color: var(--ink-soft);
+}
+
+/* Read, Share, Get another: side by side, each its own color from the painting */
+.success-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 64px;
+  padding: 0.55rem 0.35rem 0.45rem;
+  border: 0;
+  border-radius: 12px;
+  font-family: var(--font-ui);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  color: #FFFFFF;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(46, 31, 20, 0.16);
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.action-btn:hover {
+  filter: brightness(0.92);
+}
+
+.action-btn:active {
+  transform: scale(0.97);
+}
+
+.action-btn:focus-visible {
+  outline: 3px solid var(--walnut);
+  outline-offset: 3px;
+}
+
+.action-icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Walnut: the leather bindings */
+.action-read {
+  background: linear-gradient(180deg, #73492A 0%, var(--walnut) 100%);
+}
+
+/* Sky blue: His turban and dupatta */
+.action-share {
+  background: linear-gradient(180deg, #4A8796 0%, var(--sky-deep) 100%);
+}
+
+/* Gold: the embroidery */
+.action-another {
+  background: linear-gradient(180deg, #A97A3A 0%, #8E6327 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Community progress
+   -------------------------------------------------------------------------- */
+
+.community {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+}
+
+.community-title {
+  margin: 0 0 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+}
+
+.community-body {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.ring {
+  position: relative;
+  flex: none;
+  width: 96px;
+  height: 96px;
+}
+
+.ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-track,
+.ring-fill {
+  fill: none;
+  stroke-width: 9;
+}
+
+.ring-track {
+  stroke: #F0E5D4;
+}
+
+.ring-fill {
+  stroke: url(#ring-grad);
+  stroke-linecap: round;
+  stroke-dasharray: 326.73;
+  stroke-dashoffset: 326.73;
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.ring.is-empty .ring-fill {
+  opacity: 0;
+}
+
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.ring-count {
+  font-family: var(--font-display-gu);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--walnut);
+}
+
+.ring-total {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.community-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.community-stats li {
+  position: relative;
+  padding-left: 1.1rem;
+}
+
+.community-stats li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.community-stats li:nth-child(2)::before {
+  background: var(--sky);
+}
+
+.community-stats strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   English
+   -------------------------------------------------------------------------- */
+
+html[lang="en"] .plate-section,
+html[lang="en"] .plate-number,
+html[lang="en"] .ring-count {
+  font-family: var(--font-display-en);
+}
+
+
+/* --------------------------------------------------------------------------
+   Larger screens
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 480px) and (max-width: 959px) {
+  .sheet {
+    padding: 1.3rem 1.6rem 1.4rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+  }
+
+  .hero {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
+
+  .hero-img {
+    object-position: 30% 30%;
+  }
+
+  /* Fade the painting's right edge into the parchment column */
+  .hero::after {
+    inset: 0 0 0 auto;
+    width: 22%;
+    height: auto;
+    background: linear-gradient(90deg, rgba(243, 234, 219, 0) 0%, rgba(243, 234, 219, 0.7) 60%, var(--parchment) 100%);
+  }
+
+  /* Language switch moves to the parchment column, off the painting */
+  .hero-bar {
+    left: auto;
+    right: 1.5rem;
+    top: 1.25rem;
+    padding: 0;
+  }
+
+  .lang-toggle {
+    background: rgba(95, 58, 30, 0.08);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .lang-btn {
+    color: var(--ink-soft);
+  }
+
+  .lang-btn:hover {
+    color: var(--walnut);
+  }
+
+  .lang-btn[aria-pressed="true"] {
+    background: var(--walnut);
+    color: var(--paper);
+  }
+
+  .lang-btn:focus-visible {
+    outline-color: var(--walnut);
+  }
+
+  .content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 4rem 2.5rem 1.5rem;
+  }
+
+  .masthead {
+    width: 100%;
+    margin-top: 0;
+    padding: 0;
+  }
+
+  .pool-name {
+    font-size: 2rem;
+  }
+
+  /* On desktop the photo sits in the painting's top-right corner */
+  .prerak {
+    top: 1.5rem;
+    right: 9%;
+    bottom: auto;
+    width: 96px;
+    height: 96px;
+  }
+
+  .sheet {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 1.4rem 1.75rem 1.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .title-plate.is-landed .plate-number,
+  .title-plate.is-landed .plate-section,
+  .title-plate.is-landed .plate-glow,
+  .success-card:not(.hidden) .success-check,
+  .success-card:not(.hidden) .success-check svg,
+  .spinner {
+    animation: none;
+  }
+
+  .title-plate.is-landed .plate-glow {
+    opacity: 0.7;
+    transform: none;
+  }
+
+  .ring-fill {
+    transition: none;
+  }
+
+  .petal {
+    display: none;
   }
 }

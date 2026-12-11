@@ -297,8 +297,8 @@ function escapeHtml(str) {
 
 function validateFormClient(payload) {
   const errs = [];
-  if (!payload.name) errs.push('Pool name is required.');
-  if (payload.name.length > 100) errs.push('Pool name must be 100 characters or fewer.');
+  if (!payload.name) errs.push('Parayan name is required.');
+  if (payload.name.length > 100) errs.push('Parayan name must be 100 characters or fewer.');
   if (!payload.startLocal) errs.push('Start date and time is required.');
   if (!payload.endLocal) errs.push('End date and time is required.');
   if (!payload.timezone) errs.push('Timezone is required.');
@@ -335,7 +335,7 @@ els.poolForm.addEventListener('submit', async (e) => {
   try {
     if (editingPoolId) {
       await api.updatePool(editingPoolId, payload);
-      showToast('Pool updated successfully', 'success');
+      showToast('Parayan updated successfully', 'success');
       if (typeof exitEditMode === 'function') exitEditMode();
     } else {
       const created = await api.createPool(payload);
@@ -345,7 +345,7 @@ els.poolForm.addEventListener('submit', async (e) => {
       els.poolForm.reset();
       endManuallyEdited = false;
       populateTimezones(els.poolTz);
-      showToast('Pool created successfully', 'success');
+      showToast('Parayan created successfully', 'success');
     }
     if (typeof loadPools === 'function') {
       await loadPools();
@@ -353,7 +353,7 @@ els.poolForm.addEventListener('submit', async (e) => {
   } catch (err) {
     const serverErrs = err.data?.errors ? Object.values(err.data.errors) : [err.message];
     showFormErrors(serverErrs);
-    showToast(err.message || 'Failed to save pool', 'error');
+    showToast(err.message || 'Failed to save parayan', 'error');
   } finally {
     els.submitPoolBtn.disabled = false;
   }
@@ -381,7 +381,7 @@ function statusBadgeHtml(status) {
 function enterEditMode(pool) {
   editingPoolId = pool.id;
   endManuallyEdited = true;
-  els.formHeading.textContent = `Edit Pool: ${pool.name}`;
+  els.formHeading.textContent = `Edit Parayan: ${pool.name}`;
   els.submitPoolBtn.textContent = 'Save Changes';
   els.cancelEditBtn.classList.remove('hidden');
   els.editNote.classList.remove('hidden');
@@ -401,8 +401,8 @@ function enterEditMode(pool) {
 function exitEditMode() {
   editingPoolId = null;
   endManuallyEdited = false;
-  els.formHeading.textContent = 'Create Pool';
-  els.submitPoolBtn.textContent = 'Create Pool';
+  els.formHeading.textContent = 'Create Parayan';
+  els.submitPoolBtn.textContent = 'Create Parayan';
   els.cancelEditBtn.classList.add('hidden');
   els.editNote.classList.add('hidden');
   els.poolForm.reset();
@@ -437,7 +437,7 @@ function renderPools(pools) {
     const archiveAttrs =
       p.status === 'ended'
         ? ''
-        : ' disabled title="Only closed (ended) pools can be archived"';
+        : ' disabled title="Only closed (ended) parayans can be archived"';
     const toggleAction = p.status === 'active' ? 'end-early' : 'make-active';
     const toggleLabel = p.status === 'active' ? 'End early' : 'Make active';
 
@@ -496,7 +496,7 @@ async function loadPools({ silent = false } = {}) {
     renderPools(data.pools || []);
   } catch (err) {
     if (!silent) {
-      showToast(err.message || 'Failed to load pools', 'error');
+      showToast(err.message || 'Failed to load parayans', 'error');
     }
   } finally {
     isLoadingPools = false;
@@ -533,14 +533,14 @@ async function handlePoolActionClick(e) {
       );
       await loadPools();
     } catch (err) {
-      showToast(err.message || 'Failed to update pool status', 'error');
+      showToast(err.message || 'Failed to update parayan status', 'error');
       btn.disabled = false;
     }
   } else if (action === 'copy') {
     copyText(pool.publicUrl);
   } else if (action === 'archive') {
     if (pool.status !== 'ended') {
-      showToast('Only closed (ended) pools can be archived', 'error');
+      showToast('Only closed (ended) parayans can be archived', 'error');
       return;
     }
     btn.disabled = true;
@@ -549,7 +549,7 @@ async function handlePoolActionClick(e) {
       showToast(`Archived "${pool.name}"`, 'success');
       await loadPools();
     } catch (err) {
-      showToast(err.message || 'Failed to archive pool', 'error');
+      showToast(err.message || 'Failed to archive parayan', 'error');
       btn.disabled = false;
     }
   } else if (action === 'analytics' && typeof openAnalytics === 'function') {

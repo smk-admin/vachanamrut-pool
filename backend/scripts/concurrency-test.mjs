@@ -114,6 +114,11 @@ try {
   }
   console.log('PASS: Confirmed all 262 assignments');
 
+  const expectedRound2Progress = { total: 262, round: 2, roundTaken: 0, readings: 262, devotees: 262 };
+  const fullRound = await apiJson(`/api/p/${pool.slug}`);
+  assert.equal(fullRound.status, 200);
+  assert.deepEqual(fullRound.data.progress, expectedRound2Progress);
+
   // 4. Fire 10 more picks and verify cycle 2
   const cycle2Picks = await Promise.all(
     Array.from({ length: 10 }, () =>
@@ -125,6 +130,10 @@ try {
     assert.equal(r.data.cycle, 2, `Expected cycle 2, got ${r.data.cycle}`);
   }
   console.log('PASS: 10 additional picks landed in cycle 2');
+  const pendingRound = await apiJson(`/api/p/${pool.slug}`);
+  assert.equal(pendingRound.status, 200);
+  assert.deepEqual(pendingRound.data.progress, expectedRound2Progress);
+  console.log('PASS: Public progress advances before the first confirmation in round 2');
 
   // 5. Check analytics
   const ana = await apiJson(`/api/${ADMIN_SECRET}/pools/${pool.id}/analytics`);
@@ -153,6 +162,14 @@ try {
   assert.equal(shortSmk.data.smk, '123');
   assert.ok(shortSmk.data.title.includes(' - '));
   console.log('PASS: 3-digit SMK-ID accepted and returned chapter title');
+  const confirmedRound = await apiJson(`/api/p/${pool.slug}`);
+  assert.equal(confirmedRound.status, 200);
+  assert.deepEqual(confirmedRound.data.progress, {
+    ...expectedRound2Progress,
+    roundTaken: 1,
+    readings: 263,
+    devotees: 263,
+  });
 
   // 7. Test expired reservation (set reserved_at back 11 minutes via SQL)
   const expToken = cycle2Picks[0].data.token;

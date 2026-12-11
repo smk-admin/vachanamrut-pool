@@ -17,7 +17,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "Vachanamrut Pool backend Cloudflare Worker",
+  "description": "Samuh Parayan backend Cloudflare Worker",
   "dependencies": {
     "luxon": "^3.7.2",
     "nanoid": "^5.1.16",

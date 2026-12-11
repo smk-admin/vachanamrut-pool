@@ -2,86 +2,172 @@
 <html lang="gu">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="light">
-  <title>જય સ્વામિનારાયણ — શ્રી વચનામૃત</title>
+  <meta name="theme-color" content="#2E1F14">
+  <title>સમૂહ પારાયણ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Serif+Gujarati:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Noto+Serif+Gujarati:wght@500;700&family=Noto+Serif:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/shared/theme.css">
   <link rel="stylesheet" href="/assets/user/styles.css">
 </head>
-<body>
-  <main class="user-shell">
-    <section class="spiritual-card user-card" aria-labelledby="page-title">
-      <div class="lang-toggle" role="group" aria-label="Language">
-        <button id="lang-gu-btn" type="button" class="lang-btn" data-lang="gu" aria-pressed="true">ગુજ</button>
-        <button id="lang-en-btn" type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+<body class="user-page">
+  <div class="layout">
+    <figure class="hero">
+      <picture>
+        <source type="image/webp" srcset="/assets/user/img/ghanshyam-library-800.webp 800w, /assets/user/img/ghanshyam-library-1400.webp 1400w" sizes="(min-width: 960px) 52vw, 100vw">
+        <img
+          id="hero-img"
+          class="hero-img"
+          src="/assets/user/img/ghanshyam-library-800.jpg"
+          srcset="/assets/user/img/ghanshyam-library-800.jpg 800w, /assets/user/img/ghanshyam-library-1400.jpg 1400w"
+          sizes="(min-width: 960px) 52vw, 100vw"
+          width="1400" height="1335"
+          alt="શાસ્ત્રોના ગ્રંથો પાસે હસતા ઘનશ્યામ મહારાજ"
+          fetchpriority="high"
+          decoding="async"
+        >
+      </picture>
+      <picture class="prerak">
+        <source type="image/webp" srcset="/assets/user/img/prerak-gyanjivandasji-swami.webp">
+        <img
+          id="prerak-photo"
+          class="prerak-photo"
+          src="/assets/user/img/prerak-gyanjivandasji-swami.png"
+          width="384" height="384"
+          alt="પ્રેરક: પ.પૂ. સદ્. શ્રી જ્ઞાનજીવનદાસજી સ્વામી (કુંડળધામ)"
+          decoding="async"
+        >
+      </picture>
+    </figure>
+
+    <div class="content">
+      <div class="hero-bar">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button id="lang-gu-btn" type="button" class="lang-btn" data-lang="gu" aria-pressed="true">ગુજરાતી</button>
+          <button id="lang-en-btn" type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+        </div>
       </div>
-      <header class="user-header">
-        <div class="namaste-ornament" aria-hidden="true">🙏</div>
-        <p id="greeting-text" class="greeting-text">જય સ્વામિનારાયણ</p>
-        <h1 id="page-title" class="gu-title">શ્રી વચનામૃત</h1>
-        <p id="pool-name" class="pool-name"></p>
+      <header class="masthead">
+        <h1 id="pool-name" class="pool-name"></h1>
       </header>
 
-      <hr class="divider-gold">
+  <main class="sheet" aria-labelledby="pool-name">
+    <ol id="steps" class="steps" aria-label="Progress">
+      <li class="step" data-step="1"><span class="step-dot" aria-hidden="true"></span><span class="step-label"></span></li>
+      <li class="step" data-step="2"><span class="step-dot" aria-hidden="true"></span><span class="step-label"></span></li>
+      <li class="step" data-step="3"><span class="step-dot" aria-hidden="true"></span><span class="step-label"></span></li>
+    </ol>
 
-      <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
 
-      <div id="pick-stage" class="pick-stage">
-        <button id="pick-btn" type="button" class="btn-saffron pick-btn" disabled>
-          <span class="btn-label">વચનામૃત નંબર મેળવો</span>
-          <span class="spinner hidden" aria-hidden="true"></span>
+    <div id="pick-stage" class="pick-stage">
+      <button id="pick-btn" type="button" class="btn-primary pick-btn" disabled>
+        <span class="btn-label">વચનામૃત નંબર મેળવો</span>
+      </button>
+    </div>
+
+    <section id="result-card" class="result-card hidden" aria-live="polite" tabindex="-1">
+      <p id="result-lead" class="eyebrow"></p>
+      <div id="result-plate" class="title-plate">
+        <span class="plate-glow" aria-hidden="true"></span>
+        <span id="picked-section" class="plate-section"></span>
+        <span id="picked-number" class="plate-number"></span>
+      </div>
+      <p id="ack-text" class="ack-text"></p>
+    </section>
+
+    <form id="smk-form" class="smk-form hidden" novalidate>
+      <label for="smk-input" id="smk-label" class="smk-label"></label>
+      <input
+        id="smk-input"
+        name="smk"
+        type="text"
+        maxlength="32"
+        autocapitalize="characters"
+        autocomplete="off"
+        spellcheck="false"
+        inputmode="text"
+        required
+      >
+      <p id="form-error" class="form-error hidden" role="alert"></p>
+      <button id="accept-btn" type="submit" class="btn-primary accept-btn" disabled>
+        <span class="btn-label">આગળ વધો</span>
+        <span class="spinner hidden" aria-hidden="true"></span>
+      </button>
+    </form>
+
+    <section id="success-card" class="success-card hidden" aria-live="polite">
+      <div class="success-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </div>
+      <p id="success-heading" class="success-heading"></p>
+      <div class="title-plate">
+        <span id="success-section" class="plate-section"></span>
+        <span id="success-number" class="plate-number"></span>
+      </div>
+      <p id="success-message" class="success-message"></p>
+      <div class="success-actions">
+        <a
+          id="read-vachanamrut-btn"
+          class="action-btn action-read"
+          href="https://r2.smk.org/book/Vachanamrut-Small-Link.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2z" /><path d="M12 6.5v13" />
+          </svg>
+          <span class="btn-label"></span>
+        </a>
+        <button id="share-btn" type="button" class="action-btn action-share">
+          <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="18" cy="5.5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="18.5" r="2.5" />
+            <path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1" />
+          </svg>
+          <span class="btn-label"></span>
+        </button>
+        <button id="pick-another-btn" type="button" class="action-btn action-another">
+          <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" /><path d="M19.5 4.5v4h-4" />
+          </svg>
+          <span class="btn-label"></span>
         </button>
       </div>
+    </section>
 
-      <section id="result-card" class="result-card hidden" aria-live="polite">
-        <p id="result-lead" class="result-lead"></p>
-        <div class="number-banner">
-          <span class="banner-icon" aria-hidden="true">🙏</span>
-          <span id="picked-number" class="picked-title"></span>
+    <section id="community" class="community hidden" aria-labelledby="community-title">
+      <h2 id="community-title" class="community-title"></h2>
+      <div class="community-body">
+        <div class="ring" role="img" id="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5F94A0" />
+                <stop offset="1" stop-color="#CB995D" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="60" cy="60" r="52" />
+            <circle id="ring-fill" class="ring-fill" cx="60" cy="60" r="52" />
+          </svg>
+          <span class="ring-center">
+            <span id="ring-count" class="ring-count"></span>
+            <span id="ring-total" class="ring-total"></span>
+          </span>
         </div>
-        <p id="ack-text" class="ack-text"></p>
-      </section>
-
-      <form id="smk-form" class="smk-form hidden" novalidate>
-        <label for="smk-input" id="smk-label" class="smk-label"></label>
-        <input
-          id="smk-input"
-          name="smk"
-          type="text"
-          maxlength="32"
-          autocapitalize="characters"
-          autocomplete="off"
-          spellcheck="false"
-          inputmode="text"
-          required
-        >
-        <p id="form-error" class="form-error hidden" role="alert"></p>
-        <button id="accept-btn" type="submit" class="btn-saffron accept-btn" disabled>
-          <span class="btn-label">સ્વીકારો</span>
-          <span class="spinner hidden" aria-hidden="true"></span>
-        </button>
-      </form>
-
-      <section id="success-card" class="success-card hidden" aria-live="polite">
-        <div class="success-badge" aria-hidden="true">🙏</div>
-        <p id="success-message" class="success-message"></p>
-        <div class="success-actions">
-          <a
-            id="read-vachanamrut-btn"
-            class="btn-saffron read-vachanamrut-btn"
-            href="https://r2.smk.org/book/Vachanamrut-Small-Link.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-          >વચનામૃત વાંચો</a>
-          <button id="pick-another-btn" type="button" class="btn-outline pick-another-btn">બીજું વચનામૃત મેળવો</button>
-        </div>
-      </section>
+        <ul class="community-stats">
+          <li id="stat-taken"></li>
+          <li id="stat-devotees"></li>
+          <li id="stat-round" class="hidden"></li>
+        </ul>
+      </div>
     </section>
   </main>
+
+    </div>
+  </div>
 
   <script type="module" src="/assets/user/app.js"></script>
 </body>
