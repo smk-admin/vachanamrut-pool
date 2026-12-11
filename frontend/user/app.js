@@ -24,11 +24,13 @@ export const STRINGS_BY_LANG = {
     prerakName: 'પ.પૂ. સદ્. શ્રી જ્ઞાનજીવનદાસજી સ્વામી',
     prerakPlace: '(કુંડળધામ)',
     pickButton: 'વચનામૃત નંબર મેળવો',
-    steps: ['નંબર', 'SMK-ID', 'વાંચન'],
+    steps: ['SMK-ID', 'નંબર', 'વાંચન'],
     drawingLead: 'આપનું વચનામૃત પસંદ થઈ રહ્યું છે…',
     resultLead: 'આપનું વચનામૃત',
     ackText: 'કૃપા કરીને આ વચનામૃત વાંચવા માટે સ્વીકારો.',
     smkLabel: 'આપનો SMK-ID દાખલ કરો',
+    smkReviewLabel: 'આપનો SMK-ID',
+    drawButton: 'આગળ વધો',
     acceptButton: 'સ્વીકારો',
     readVachanamrutButton: 'વાંચો',
     shareButton: 'શેર કરો',
@@ -67,11 +69,13 @@ export const STRINGS_BY_LANG = {
     prerakName: 'Pa. Pu. Sad. Shree Gyanjivandasjiswami',
     prerakPlace: '(Kundaldham)',
     pickButton: 'Get Vachanamrut Number',
-    steps: ['Number', 'SMK-ID', 'Read'],
+    steps: ['SMK-ID', 'Number', 'Read'],
     drawingLead: 'Choosing your Vachanamrut…',
     resultLead: 'Your Vachanamrut',
     ackText: 'Please accept to read this Vachanamrut.',
     smkLabel: 'Enter your SMK-ID',
+    smkReviewLabel: 'Your SMK-ID',
+    drawButton: 'Continue',
     acceptButton: 'Accept',
     readVachanamrutButton: 'Read',
     shareButton: 'Share',
@@ -226,6 +230,7 @@ function writeStorage(store, key, value) {
 let currentLang = readStorage(localStorage, LANG_STORAGE_KEY) === 'en' ? 'en' : 'gu';
 
 let poolMeta = null;
+let restoredPick = null;
 let currentPick = null;
 let lastConfirmed = null;
 let currentBanner = null;
@@ -294,12 +299,10 @@ function hideFormError() {
   els.formError.classList.add('hidden');
 }
 
-function setButtonLoading(btn, loading) {
-  const spinner = btn.querySelector('.spinner');
-  if (spinner) {
-    spinner.classList.toggle('hidden', !loading);
-  }
-  btn.disabled = loading;
+function setSmkLoading(loading) {
+  els.smkInput.readOnly = loading;
+  els.acceptBtn.disabled = loading;
+  els.acceptBtn.querySelector('.spinner').classList.toggle('hidden', !loading);
 }
 
 // ---------------------------------------------------------------------------
@@ -380,6 +383,14 @@ function renderSuccessMessage() {
   els.successMessage.textContent = strings.successNote;
 }
 
+function renderSmkAction() {
+  const strings = t();
+  els.smkLabel.textContent = currentPick ? strings.smkReviewLabel : strings.smkLabel;
+  els.acceptBtn.querySelector('.btn-label').textContent = currentPick
+    ? strings.acceptButton
+    : strings.drawButton;
+}
+
 function applyLanguage() {
   const strings = t();
   document.documentElement.lang = currentLang;
@@ -400,8 +411,7 @@ function applyLanguage() {
   });
   els.resultLead.textContent = isDrawing ? strings.drawingLead : strings.resultLead;
   els.ackText.textContent = strings.ackText;
-  els.smkLabel.textContent = strings.smkLabel;
-  els.acceptBtn.querySelector('.btn-label').textContent = strings.acceptButton;
+  renderSmkAction();
   els.readVachanamrutBtn.querySelector('.btn-label').textContent = strings.readVachanamrutButton;
   els.shareBtn.querySelector('.btn-label').textContent = strings.shareButton;
   els.pickAnotherBtn.querySelector('.btn-label').textContent = strings.pickAnotherButton;
@@ -508,7 +518,8 @@ async function init() {
       try {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.token && parsed.number) {
-          showPickedState(parsed, { animate: false });
+          restoredPick = parsed;
+          showSmkEntry();
         }
       } catch {
         writeStorage(sessionStorage, STORAGE_KEY, null);
@@ -521,8 +532,15 @@ async function init() {
 }
 
 // ---------------------------------------------------------------------------
-// Step 1 → 2: draw a number, with a short shuffle-and-settle reveal
+// Step 1 → 2: enter an SMK-ID and draw a number
 // ---------------------------------------------------------------------------
+
+function showSmkEntry() {
+  els.pickStage.classList.add('hidden');
+  renderSmkAction();
+  els.smkForm.classList.remove('hidden');
+  els.smkInput.focus();
+}
 
 function showRandomPlate() {
   const sectionGu = SECTIONS_GU[Math.floor(Math.random() * SECTIONS_GU.length)];
@@ -559,9 +577,7 @@ function scatterPetals(container) {
   }
 }
 
-function startDrawing() {
-  isDrawing = true;
-  els.pickStage.classList.add('hidden');
+function startReveal() {
   els.community.classList.add('hidden');
   els.resultLead.textContent = t().drawingLead;
   els.resultCard.classList.add('is-drawing');
@@ -574,10 +590,11 @@ function startDrawing() {
 
 function stopDrawingWithError() {
   isDrawing = false;
+  setSmkLoading(false);
   els.resultCard.classList.add('hidden');
   els.resultCard.classList.remove('is-drawing');
   els.resultPlate.classList.remove('is-shuffling');
-  els.pickStage.classList.remove('hidden');
+  setStep(1);
   renderCommunity();
 }
 
@@ -587,13 +604,12 @@ async function settleOn(pick) {
     showRandomPlate();
     await wait(delay);
   }
-  isDrawing = false;
   showPickedState(pick, { animate: true });
 }
 
 function showPickedState(pick, { animate = false } = {}) {
+  isDrawing = false;
   currentPick = pick;
-  els.pickStage.classList.add('hidden');
   els.community.classList.add('hidden');
   els.resultLead.textContent = t().resultLead;
   renderPlate(els.pickedSection, els.pickedNumber, pick);
@@ -605,18 +621,10 @@ function showPickedState(pick, { animate = false } = {}) {
   els.resultPlate.classList.add('is-landed');
   if (animate) scatterPetals(els.resultPlate);
 
-  els.smkInput.value = '';
-  els.acceptBtn.disabled = true;
+  renderSmkAction();
+  setSmkLoading(false);
   els.smkForm.classList.remove('hidden');
-  if (animate && !prefersReducedMotion) {
-    els.smkForm.classList.add('is-waiting');
-    setTimeout(() => {
-      els.smkForm.classList.remove('is-waiting');
-      els.smkInput.focus({ preventScroll: true });
-    }, 450);
-  } else {
-    els.smkInput.focus({ preventScroll: true });
-  }
+  els.resultCard.focus();
 }
 
 function mapApiError(data, status) {
@@ -638,14 +646,23 @@ function mapApiError(data, status) {
   return { key: 'generic', retryable: true };
 }
 
-els.pickBtn.addEventListener('click', async () => {
-  if (isDrawing) return;
+els.pickBtn.addEventListener('click', showSmkEntry);
+
+async function drawNumber() {
   hideBanner();
-  setButtonLoading(els.pickBtn, true);
+  if (restoredPick) {
+    showPickedState(restoredPick);
+    restoredPick = null;
+    return;
+  }
+
+  isDrawing = true;
+  setStep(2);
+  setSmkLoading(true);
 
   let shuffleTimer = null;
   if (!prefersReducedMotion) {
-    startDrawing();
+    startReveal();
     shuffleTimer = setInterval(showRandomPlate, 70);
   }
 
@@ -660,17 +677,19 @@ els.pickBtn.addEventListener('click', async () => {
     if (!res.ok) {
       const mapped = mapApiError(data, res.status);
       stopDrawingWithError();
-      showBanner(mapped.key, mapped.retryable ? 'error' : 'warn', mapped.data);
-      setButtonLoading(els.pickBtn, false);
-      if (!mapped.retryable) {
+      if (mapped.retryable) {
+        showSmkEntry();
+        showFormError(mapped.key, mapped.data);
+      } else {
+        els.smkForm.classList.add('hidden');
         els.pickBtn.disabled = true;
         showClosedState();
+        showBanner(mapped.key, 'warn', mapped.data);
       }
       return;
     }
 
     writeStorage(sessionStorage, STORAGE_KEY, JSON.stringify(data));
-    setButtonLoading(els.pickBtn, false);
     if (prefersReducedMotion) {
       showPickedState(data, { animate: false });
     } else {
@@ -679,10 +698,10 @@ els.pickBtn.addEventListener('click', async () => {
   } catch {
     clearInterval(shuffleTimer);
     stopDrawingWithError();
-    showBanner('network', 'error');
-    setButtonLoading(els.pickBtn, false);
+    showSmkEntry();
+    showFormError('network');
   }
-});
+}
 
 // ---------------------------------------------------------------------------
 // Step 2 → 3: confirm with SMK-ID
@@ -700,18 +719,19 @@ els.smkInput.addEventListener('input', () => {
 
 els.smkForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (els.smkInput.readOnly) return;
   const smk = els.smkInput.value.trim().toUpperCase();
   if (smk.length < 1 || smk.length > 32) {
     showFormError('invalidSmk');
     return;
   }
-  if (!currentPick?.token) {
-    showBanner('expired', 'error');
+  hideFormError();
+  if (!currentPick) {
+    await drawNumber();
     return;
   }
 
-  hideFormError();
-  setButtonLoading(els.acceptBtn, true);
+  setSmkLoading(true);
 
   try {
     const res = await fetch(`/api/p/${encodeURIComponent(slug)}/confirm`, {
@@ -730,7 +750,7 @@ els.smkForm.addEventListener('submit', async (e) => {
       }
       const mapped = mapApiError(data, res.status);
       showFormError(mapped.key, mapped.data);
-      setButtonLoading(els.acceptBtn, false);
+      setSmkLoading(false);
       return;
     }
 
@@ -740,7 +760,7 @@ els.smkForm.addEventListener('submit', async (e) => {
     els.resultCard.classList.add('hidden');
     els.smkForm.classList.add('hidden');
     els.smkInput.value = '';
-    setButtonLoading(els.acceptBtn, false);
+    setSmkLoading(false);
     els.acceptBtn.disabled = true;
     hideBanner();
 
@@ -756,7 +776,7 @@ els.smkForm.addEventListener('submit', async (e) => {
     refreshProgress();
   } catch {
     showFormError('network');
-    setButtonLoading(els.acceptBtn, false);
+    setSmkLoading(false);
   }
 });
 
@@ -786,6 +806,7 @@ els.shareBtn.addEventListener('click', async () => {
 
 function resetToPickStage() {
   writeStorage(sessionStorage, STORAGE_KEY, null);
+  restoredPick = null;
   currentPick = null;
   lastConfirmed = null;
   isDrawing = false;
@@ -794,7 +815,7 @@ function resetToPickStage() {
   els.smkForm.classList.add('hidden');
   els.smkInput.value = '';
   hideFormError();
-  setButtonLoading(els.acceptBtn, false);
+  setSmkLoading(false);
   els.acceptBtn.disabled = true;
 
   els.successCard.classList.add('hidden');
@@ -802,7 +823,7 @@ function resetToPickStage() {
   setStep(1);
 
   hideBanner();
-  setButtonLoading(els.pickBtn, false);
+  els.pickBtn.disabled = false;
   els.pickStage.classList.remove('hidden');
   renderCommunity();
   els.pickBtn.focus({ preventScroll: true });
