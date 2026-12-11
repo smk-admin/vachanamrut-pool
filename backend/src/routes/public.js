@@ -94,12 +94,12 @@ export async function handlePickNumber(request, env, slug) {
 
   if (outcome.kind === 'not_found') return notFound();
   if (outcome.kind === 'not_started') {
-    return conflict('Pool has not started yet', 'POOL_NOT_STARTED', {
+    return conflict('Parayan has not started yet', 'POOL_NOT_STARTED', {
       startsAt: outcome.startsAt,
     });
   }
   if (outcome.kind === 'ended') {
-    return conflict('Pool has ended', 'POOL_ENDED', {
+    return conflict('Parayan has ended', 'POOL_ENDED', {
       endsAt: outcome.endsAt,
     });
   }
@@ -139,12 +139,12 @@ export async function handleConfirmAssignment(request, env, slug) {
   if (!outcome.ok) {
     if (outcome.code === 'POOL_NOT_FOUND') return notFound();
     if (outcome.code === 'POOL_NOT_STARTED') {
-      return conflict('Pool has not started yet', 'POOL_NOT_STARTED', {
+      return conflict('Parayan has not started yet', 'POOL_NOT_STARTED', {
         startsAt: outcome.startsAt ? new Date(outcome.startsAt).toISOString() : undefined,
       });
     }
     if (outcome.code === 'POOL_ENDED') {
-      return conflict('Pool has ended', 'POOL_ENDED', {
+      return conflict('Parayan has ended', 'POOL_ENDED', {
         endsAt: outcome.endsAt ? new Date(outcome.endsAt).toISOString() : undefined,
       });
     }

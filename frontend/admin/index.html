@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="light">
-  <title>Vachanamrut Pool Admin</title>
+  <title>Samuh Parayan Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Serif+Gujarati:wght@600;700&display=swap" rel="stylesheet">
@@ -20,25 +20,25 @@
       <div class="header-brand">
         <div class="namaste-ornament" aria-hidden="true">🙏</div>
         <div>
-          <h1 class="admin-title">Vachanamrut Pool Admin</h1>
-          <p class="admin-subtitle">Jay Swaminarayan — Create and manage spiritual reading pools</p>
+          <h1 class="admin-title">Samuh Parayan Admin</h1>
+          <p class="admin-subtitle">Jay Swaminarayan — Create and manage group parayans</p>
         </div>
       </div>
     </header>
 
     <section class="spiritual-card form-card" aria-labelledby="form-heading">
       <div class="section-head">
-        <h2 id="form-heading">Create Pool</h2>
+        <h2 id="form-heading">Create Parayan</h2>
         <button id="cancel-edit-btn" type="button" class="btn-outline hidden">Cancel Edit</button>
       </div>
       <p id="edit-note" class="edit-note hidden">
-        Editing pool dates may re-open an ended pool or close an active one. The public URL never changes.
+        Editing parayan dates may re-open an ended parayan or close an active one. The public URL never changes.
       </p>
 
       <form id="pool-form" class="pool-form" novalidate>
         <div class="form-grid">
           <div class="field field-full">
-            <label for="pool-name">Pool Name</label>
+            <label for="pool-name">Parayan Name</label>
             <input id="pool-name" name="name" type="text" maxlength="100" placeholder="e.g. Winter Parayan 2026" required>
           </div>
 
@@ -73,14 +73,14 @@
         <div id="form-errors" class="form-errors hidden" role="alert"></div>
 
         <div class="form-actions">
-          <button id="submit-pool-btn" type="submit" class="btn-saffron">Create Pool</button>
+          <button id="submit-pool-btn" type="submit" class="btn-saffron">Create Parayan</button>
         </div>
       </form>
 
       <div id="share-box" class="share-box hidden" aria-live="polite">
-        <p class="share-title">Pool Created — Public Link</p>
+        <p class="share-title">Parayan Created — Public Link</p>
         <div class="share-row">
-          <input id="share-url-input" type="text" readonly aria-label="Public pool URL">
+          <input id="share-url-input" type="text" readonly aria-label="Public parayan URL">
           <button id="copy-share-btn" type="button" class="btn-outline">Copy link</button>
           <a id="open-share-link" href="#" target="_blank" rel="noopener" class="btn-saffron btn-sm">Open</a>
         </div>
@@ -89,10 +89,10 @@
 
     <section class="spiritual-card pools-card" aria-labelledby="pools-heading">
       <div class="section-head">
-        <h2 id="pools-heading">Pools</h2>
+        <h2 id="pools-heading">Parayans</h2>
         <button id="refresh-pools-btn" type="button" class="btn-outline">Refresh</button>
       </div>
-      <div id="pools-empty" class="pools-empty hidden">No pools created yet.</div>
+      <div id="pools-empty" class="pools-empty hidden">No parayans created yet.</div>
       <div id="pools-table-wrap" class="pools-table-wrap hidden">
         <table class="pools-table">
           <thead>
@@ -118,7 +118,7 @@
     <div class="modal-panel spiritual-card">
       <header class="modal-header">
         <div>
-          <h2 id="modal-title">Pool Analytics</h2>
+          <h2 id="modal-title">Parayan Analytics</h2>
           <p id="modal-subtitle" class="modal-subtitle"></p>
         </div>
         <div class="modal-header-actions">

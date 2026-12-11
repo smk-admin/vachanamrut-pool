@@ -19,7 +19,7 @@ const SECTIONS_GU = Object.keys(SECTION_EN_MAP);
 export const STRINGS_BY_LANG = {
   gu: {
     greeting: 'જય સ્વામિનારાયણ',
-    pageTitle: 'શ્રી વચનામૃત',
+    pageTitle: 'સમૂહ પારાયણ',
     heroAlt: 'શાસ્ત્રોના ગ્રંથો પાસે હસતા ઘનશ્યામ મહારાજ',
     prerakLabel: 'પ્રેરક',
     prerakName: 'પ.પૂ. સદ્. શ્રી જ્ઞાનજીવનદાસજી સ્વામી',
@@ -34,7 +34,7 @@ export const STRINGS_BY_LANG = {
     acceptButton: 'સ્વીકારો',
     readVachanamrutButton: 'વાંચો',
     shareButton: 'શેર કરો',
-    shareText: 'જય સ્વામિનારાયણ! હું "{pool}" પારાયણમાં વચનામૃત {title} વાંચું છું. આપ પણ જોડાઓ અને આપનું વચનામૃત મેળવો:',
+    shareText: 'જય સ્વામિનારાયણ! હું {pool}માં વચનામૃત {title} વાંચું છું. આપ પણ આ સમૂહ પારાયણમાં જોડાઓ અને આપનું વચનામૃત મેળવો:',
     pickAnotherButton: 'બીજું મેળવો',
     successGreeting: 'જય સ્વામિનારાયણ!',
     successNote: 'આપનું વચનામૃત નોંધાઈ ગયું છે. કૃપા કરીને વાંચો.',
@@ -52,8 +52,8 @@ export const STRINGS_BY_LANG = {
     },
     errors: {
       invalidLink: 'આ લિંક માન્ય નથી. કૃપા કરીને સાચી લિંક ખોલો.',
-      notStarted: 'આ સમૂહ હજી શરૂ થયો નથી. શરૂઆત: {start}',
-      ended: 'આ સમૂહ પૂર્ણ થયો છે.',
+      notStarted: 'આ સમૂહ પારાયણ હજી શરૂ થયું નથી. શરૂઆત: {start}',
+      ended: 'આ સમૂહ પારાયણ પૂર્ણ થયું છે.',
       invalidSmk: 'કૃપા કરીને આપનો SMK-ID દાખલ કરો.',
       expired: 'સમય પૂર્ણ થયો, ફરી પ્રયત્ન કરો.',
       rateLimited: 'ઘણા બધા પ્રયત્નો થયા છે. થોડી વાર પછી ફરી પ્રયત્ન કરો.',
@@ -63,7 +63,7 @@ export const STRINGS_BY_LANG = {
   },
   en: {
     greeting: 'Jay Swaminarayan',
-    pageTitle: 'Shri Vachanamrut',
+    pageTitle: 'Samuh Parayan',
     heroAlt: 'Ghanshyam Maharaj smiling beside a stack of scriptures',
     prerakLabel: 'Prerak (Inspirer)',
     prerakName: 'Pa. Pu. Sad. Shree Gyanjivandasjiswami',
@@ -78,7 +78,7 @@ export const STRINGS_BY_LANG = {
     acceptButton: 'Accept',
     readVachanamrutButton: 'Read',
     shareButton: 'Share',
-    shareText: 'Jay Swaminarayan! I am reading Vachanamrut {title} in the "{pool}" parayan. Join and get yours:',
+    shareText: 'Jay Swaminarayan! I am reading Vachanamrut {title} for {pool}. Join this Samuh Parayan and get yours:',
     pickAnotherButton: 'Get another',
     successGreeting: 'Jay Swaminarayan!',
     successNote: 'Your Vachanamrut has been recorded. Please read it.',
@@ -96,8 +96,8 @@ export const STRINGS_BY_LANG = {
     },
     errors: {
       invalidLink: 'This link is invalid. Please open a valid link.',
-      notStarted: 'This pool has not started yet. Starts: {start}',
-      ended: 'This pool has ended.',
+      notStarted: 'This parayan has not started yet. Starts: {start}',
+      ended: 'This parayan has ended.',
       invalidSmk: 'Please enter your SMK-ID.',
       expired: 'Session expired, please try again.',
       rateLimited: 'Too many attempts. Please try again shortly.',
@@ -328,7 +328,7 @@ function setStep(step) {
 
 function renderCommunity() {
   const progress = poolMeta?.progress;
-  // Hide for upcoming pools, and for ended pools nobody joined (nothing to celebrate).
+  // Hide for upcoming parayans, and for ended ones nobody joined (nothing to celebrate).
   const available = Boolean(progress)
     && poolMeta.status !== 'upcoming'
     && !(poolMeta.status === 'ended' && !progress.readings);
@@ -403,7 +403,7 @@ function applyLanguage() {
   els.prerakPhoto.alt = `${strings.prerakLabel}: ${strings.prerakName} ${strings.prerakPlace}`;
   document.title = poolMeta?.name
     ? `${poolMeta.name} — ${strings.pageTitle}`
-    : `${strings.greeting} — ${strings.pageTitle}`;
+    : strings.pageTitle;
 
   els.pickBtn.querySelector('.btn-label').textContent = strings.pickButton;
   els.steps.forEach((el, i) => {

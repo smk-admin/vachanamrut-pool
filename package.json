@@ -1,8 +1,8 @@
 {
-  "name": "vachanamrut-pool",
+  "name": "samuh-parayan",
   "version": "1.0.0",
   "private": true,
-  "description": "Vachanamrut Pool App",
+  "description": "Samuh Parayan: group Vachanamrut reading app",
   "scripts": {
     "dev": "npm --prefix backend run dev",
     "build": "npm --prefix backend run build",
