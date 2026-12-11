@@ -13,38 +13,55 @@ export async function handleGetPool(request, env, slug) {
     const { rows } = await client.query(
       `SELECT
          p.name, p.timezone, p.starts_at, p.ends_at, p.ended_early, now() AS db_now,
-         COALESCE(s.readings, 0)::int AS readings,
-         COALESCE(s.devotees, 0)::int AS devotees,
-         COALESCE(s.round, 1)::int AS round,
-         COALESCE(r.taken, 0)::int AS round_taken
+         s.readings, s.devotees, s.latest_round, s.last_confirmed_round,
+         r.latest_round_used, r.latest_round_confirmed, r.last_round_confirmed
        FROM ${schema}.pools p
        LEFT JOIN LATERAL (
-         SELECT COUNT(*) AS readings,
-                COUNT(DISTINCT smk_id) AS devotees,
-                MAX(cycle) AS round
+         SELECT (COUNT(*) FILTER (WHERE status = 'confirmed'))::int AS readings,
+                (COUNT(DISTINCT smk_id) FILTER (WHERE status = 'confirmed'))::int AS devotees,
+                COALESCE(MAX(cycle), 1) AS latest_round,
+                COALESCE(MAX(cycle) FILTER (WHERE status = 'confirmed'), 1) AS last_confirmed_round
          FROM ${schema}.assignments a
-         WHERE a.pool_id = p.id AND a.status = 'confirmed'
+         WHERE a.pool_id = p.id
+           AND (a.status = 'confirmed' OR a.reserved_at >= now() - interval '10 minutes')
        ) s ON true
        LEFT JOIN LATERAL (
-         SELECT COUNT(*) AS taken
+         SELECT
+           (COUNT(*) FILTER (WHERE cycle = s.latest_round))::int AS latest_round_used,
+           (COUNT(*) FILTER (
+             WHERE cycle = s.latest_round AND status = 'confirmed'
+           ))::int AS latest_round_confirmed,
+           (COUNT(*) FILTER (
+             WHERE cycle = s.last_confirmed_round AND status = 'confirmed'
+           ))::int AS last_round_confirmed
          FROM ${schema}.assignments a
-         WHERE a.pool_id = p.id AND a.status = 'confirmed' AND a.cycle = s.round
+         WHERE a.pool_id = p.id AND a.cycle IN (s.latest_round, s.last_confirmed_round)
+           AND (a.status = 'confirmed' OR a.reserved_at >= now() - interval '10 minutes')
        ) r ON true
        WHERE p.slug = $1`,
       [slug]
     );
     if (rows.length === 0) return null;
     const pool = rows[0];
+    const status = getPoolWindowStatus(pool, pool.db_now);
+    let round = pool.last_confirmed_round;
+    let roundTaken = pool.last_round_confirmed;
+    if (status === 'active') {
+      // The next pick advances once every number is confirmed or has a live reservation.
+      const roundIsFull = pool.latest_round_used >= TOTAL;
+      round = pool.latest_round + Number(roundIsFull);
+      roundTaken = roundIsFull ? 0 : pool.latest_round_confirmed;
+    }
     return {
       name: pool.name,
-      status: getPoolWindowStatus(pool, pool.db_now),
+      status,
       startsAt: new Date(pool.starts_at).toISOString(),
       endsAt: new Date(pool.ends_at).toISOString(),
       timezone: pool.timezone,
       progress: {
         total: TOTAL,
-        round: pool.round,
-        roundTaken: pool.round_taken,
+        round,
+        roundTaken,
         readings: pool.readings,
         devotees: pool.devotees,
       },

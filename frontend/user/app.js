@@ -1,6 +1,5 @@
 const GUJARATI_DIGITS = ['૦', '૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯'];
 const LANG_STORAGE_KEY = 'vachanamrut_lang';
-const SMK_STORAGE_KEY = 'vachanamrut_smk';
 const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
 
 const SECTION_EN_MAP = {
@@ -30,7 +29,6 @@ export const STRINGS_BY_LANG = {
     resultLead: 'આપનું વચનામૃત',
     ackText: 'કૃપા કરીને આ વચનામૃત વાંચવા માટે સ્વીકારો.',
     smkLabel: 'આપનો SMK-ID દાખલ કરો',
-    smkSaved: 'આ ફોન પર સાચવેલું છે',
     acceptButton: 'સ્વીકારો',
     readVachanamrutButton: 'વાંચો',
     shareButton: 'શેર કરો',
@@ -43,7 +41,7 @@ export const STRINGS_BY_LANG = {
       titleEnded: 'પારાયણનું પરિણામ',
       ringTotal: '{total} માંથી',
       taken: '{n} વચનામૃત લેવાયાં',
-      remaining: '{n} હજી બાકી',
+      remaining: '{n} વચનામૃતની પુષ્ટિ બાકી છે',
       devotees: '{n} ભક્તો જોડાયા',
       devotee: '{n} ભક્ત જોડાયા',
       first: 'પ્રથમ ભક્ત બનો',
@@ -74,7 +72,6 @@ export const STRINGS_BY_LANG = {
     resultLead: 'Your Vachanamrut',
     ackText: 'Please accept to read this Vachanamrut.',
     smkLabel: 'Enter your SMK-ID',
-    smkSaved: 'Saved on this phone',
     acceptButton: 'Accept',
     readVachanamrutButton: 'Read',
     shareButton: 'Share',
@@ -87,7 +84,7 @@ export const STRINGS_BY_LANG = {
       titleEnded: 'Parayan result',
       ringTotal: 'of {total}',
       taken: '{n} Vachanamruts taken',
-      remaining: '{n} still to be taken',
+      remaining: '{n} still to be confirmed',
       devotees: '{n} devotees joined',
       devotee: '{n} devotee joined',
       first: 'Be the first to join',
@@ -187,7 +184,6 @@ const els = {
   smkForm: $('smk-form'),
   smkLabel: $('smk-label'),
   smkInput: $('smk-input'),
-  smkSaved: $('smk-saved'),
   formError: $('form-error'),
   acceptBtn: $('accept-btn'),
   successCard: $('success-card'),
@@ -384,13 +380,6 @@ function renderSuccessMessage() {
   els.successMessage.textContent = strings.successNote;
 }
 
-function renderSavedSmkHint() {
-  const saved = readStorage(localStorage, SMK_STORAGE_KEY);
-  const matches = Boolean(saved) && els.smkInput.value.trim().toUpperCase() === saved;
-  els.smkSaved.textContent = t().smkSaved;
-  els.smkSaved.classList.toggle('hidden', !matches);
-}
-
 function applyLanguage() {
   const strings = t();
   document.documentElement.lang = currentLang;
@@ -418,7 +407,6 @@ function applyLanguage() {
   els.pickAnotherBtn.querySelector('.btn-label').textContent = strings.pickAnotherButton;
 
   renderCommunity();
-  renderSavedSmkHint();
 
   if (currentBanner) {
     els.statusBanner.textContent = resolveErrorMessage(currentBanner.key, currentBanner.data);
@@ -471,6 +459,8 @@ function showClosedState() {
 }
 
 async function init() {
+  // Remove the ID saved by older versions of the public page.
+  writeStorage(localStorage, 'vachanamrut_smk', null);
   applyLanguage();
   setStep(1);
 
@@ -601,17 +591,6 @@ async function settleOn(pick) {
   showPickedState(pick, { animate: true });
 }
 
-function prefillSmk() {
-  const saved = readStorage(localStorage, SMK_STORAGE_KEY);
-  if (saved && !els.smkInput.value) {
-    els.smkInput.value = saved;
-  }
-  const trimmed = els.smkInput.value.trim();
-  els.acceptBtn.disabled = trimmed.length < 1 || trimmed.length > 32;
-  renderSavedSmkHint();
-  return Boolean(saved);
-}
-
 function showPickedState(pick, { animate = false } = {}) {
   currentPick = pick;
   els.pickStage.classList.add('hidden');
@@ -626,19 +605,17 @@ function showPickedState(pick, { animate = false } = {}) {
   els.resultPlate.classList.add('is-landed');
   if (animate) scatterPetals(els.resultPlate);
 
-  const hasSaved = prefillSmk();
+  els.smkInput.value = '';
+  els.acceptBtn.disabled = true;
   els.smkForm.classList.remove('hidden');
-  const focusInput = () => {
-    if (!hasSaved) els.smkInput.focus({ preventScroll: true });
-  };
   if (animate && !prefersReducedMotion) {
     els.smkForm.classList.add('is-waiting');
     setTimeout(() => {
       els.smkForm.classList.remove('is-waiting');
-      focusInput();
+      els.smkInput.focus({ preventScroll: true });
     }, 450);
   } else {
-    focusInput();
+    els.smkInput.focus({ preventScroll: true });
   }
 }
 
@@ -718,7 +695,6 @@ els.smkInput.addEventListener('input', () => {
   }
   const trimmed = cleaned.trim();
   hideFormError();
-  renderSavedSmkHint();
   els.acceptBtn.disabled = trimmed.length < 1 || trimmed.length > 32;
 });
 
@@ -759,7 +735,6 @@ els.smkForm.addEventListener('submit', async (e) => {
     }
 
     writeStorage(sessionStorage, STORAGE_KEY, null);
-    writeStorage(localStorage, SMK_STORAGE_KEY, data.smk || smk);
 
     currentPick = null;
     els.resultCard.classList.add('hidden');
